@@ -96,6 +96,7 @@ Open-source game development skills for AI coding agents. Created and maintained
 - [How the router picks skills](#how-the-router-picks-skills)
 - [Catalog](#catalog)
 - [Agent compatibility](#agent-compatibility)
+- [Playable example](#playable-example)
 - [Contributing](#contributing)
 
 ## Quick start
@@ -464,7 +465,17 @@ evals/         routing tests and results
 templates/     SKILL.md template
 scripts/       validate-skills.py, generate-site.py and tooling
 tests/         regression tests for skills, code examples, tools and site
+car-game/      Sunset Overdrive — a complete dependency-free car game (playable example)
 ```
+
+## Playable example
+
+[`car-game/`](car-game/) contains **Sunset Overdrive**, a complete pseudo-3D
+arcade racer built with vanilla HTML/CSS/JavaScript — no build step, no
+dependencies, no asset files (every sprite and sound is generated in code).
+Beat the clock by threading traffic, chaining near misses and burning nitro.
+Serve the folder with any static server and open it in a browser; see
+[`car-game/README.md`](car-game/README.md) for controls and how the engine works.
 
 ## Contributing
 
