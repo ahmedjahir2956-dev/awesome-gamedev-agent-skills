@@ -1,20 +1,15 @@
-# Life Loop — a 14-form evolution odyssey
+# Life Loop
 
-A complete 2D evolution game in **one HTML file**. No build step, no dependencies,
-no images, no fonts, no audio files: every creature, world and sound is generated
-in code at runtime.
+Two games live in this folder, both fully self-contained HTML files with no
+build step, no dependencies and no external assets.
 
-You are trapped in a planet's evolution cycle. Start as a bacterium in a warm pond,
-eat, grow a body with legs, wings and hands, and climb fourteen forms to build a
-machine that breaks the loop. Death is not the end — it drops you back one form and
-leaves a **memory** that makes the next life a little easier.
+| File | Game | What it is |
+|---|---|---|
+| [`index.html`](index.html) | **Life Loop: Endless Evolution** | An infinite ocean and unlimited evolution — the main game. |
+| [`odyssey.html`](odyssey.html) | **Life Loop: An Evolution Odyssey** | The original 14-form, 5-world story with bosses and an ending. |
 
-The whole game presents as a **16:9 landscape stage** (1280×720 design space). It
-scales to fill any screen without stretching, and letterboxes on portrait screens.
-Portrait shows a **"Best played sideways"** card with a one-tap *Play in this window*
-option, so narrow desktop panes and embedded previews are never stuck. On phones it
-is built around a left thumb-stick and a right ability button, both clear of notches
-and edges.
+The rest of this file documents the endless game. The classic story keeps its
+own in-game tutorials and is described in the [Odyssey section](#the-14-form-odyssey).
 
 ## Play
 
@@ -26,119 +21,160 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Opening `index.html` directly also works. The file is fully self-contained, so it
-can be dropped on any static host.
-
-### Controls
-
-| Input | Action |
-|---|---|
-| `←` `→` / `A` `D` | Move |
-| `↑` `↓` / `W` `S` | Move up/down (swim/fly) or jump (ground forms) |
-| `Space` | Use your form's ability (hold for burrow, camouflage, build, etc.) |
-| `P` / `Esc` | Pause / resume |
-| `M` | Mute |
-| `F` | Fullscreen |
-| `Enter` | Start, restart, or resume |
-| `R` | Restart on pause / game over / victory |
-| `H` | How to play (start screen) |
-| `T` | Evolution tree (start screen) |
-
-On touch devices a joystick appears bottom-left and a context-sensitive ability
-button bottom-right. The pause button sits top-right with the sound toggle.
-"Touch: on/off" in the pause menu forces the on-screen controls on a desktop.
+Opening `index.html` directly also works — everything is inlined, including the
+CSS, the renderer and the sound engine. Progress is saved to `localStorage` under
+`lifeLoop.endless.v1`.
 
 ## The loop
 
-- **Food** has a green outline and fills the **evolution bar**. When the bar is full,
-  the next form unlocks with a 2-second morph animation.
-- **Predators** have a red outline and a red ring. They chase, charge, drift, fly or
-  shoot. The red ring is a warning, not decoration.
-- **Dying** drops you back one form (never below the first form of the current world),
-  adds one **memory perk**, and restarts the current world at its checkpoint.
-- **Three deaths end the run** on the game-over screen.
-- **Memory perks** persist between runs in `localStorage` (key `lifeLoop.save.v1`):
-  extra speed, health, food value, shorter cooldowns, more energy, or regeneration.
-- Each world ends with an arena, a **world boss**, and a gate to the next world.
-  The final world ends at an altar where the modern human builds the escape machine
-  by holding the ability button.
+You are a paramecium in an ocean with no far wall. Eat, split, and evolve into
+whatever the run makes of you. There is no final body and no level cap.
 
-## The fourteen forms
+- **Eat** green cells to fill EXP. Gold cells are worth four times as much. Red
+  cells mend health.
+- **Split** spends energy to punch out a decoy clone and stun nearby predators.
+  The clone draws attention and can be sacrificed.
+- **Evolve** when the EXP bar is full. Every evolution is a newly generated
+  body, palette and passive trait — microbe, worm, jelly, crustacean, fish,
+  amphibian, mammal, bird, human, or something past all of those.
+- **Death** drops you back one form but permanently grants a **memory perk**
+  (health, speed, energy, EXP, split cooldown or invulnerability). Three deaths
+  end the run.
+- **Depth** changes everything: light, palette, food value, predators and the
+  forms that appear. Dive as far as you like.
 
-| # | Form | Ability | Weakness |
-|---|---|---|---|
-| 1 | Bacterium | Split — leave a decoy predators chase | Very fragile |
-| 2 | Amoeba | Stretch — grab distant food | Slow |
-| 3 | Jellyfish | Sting — pulse venom at nearby predators | Drifts, hard to steer |
-| 4 | Worm | Burrow — hide in the silt | Cannot swim fast |
-| 5 | Fish | Dash — burst forward, damaging anything hit | Must stay in water |
-| 6 | Frog | Tongue — snatch food or stun a predator | Weak on dry land |
-| 7 | Lizard | Camouflage — fade and slow your hunters | Slow in the cold |
-| 8 | Dinosaur | Stomp — shake the ground and stun | Needs a lot of food |
-| 9 | Bird | Dive — fold and dive through the air | Low health |
-| 10 | Mouse | Squeeze — slip through tight gaps | Hunted constantly |
-| 11 | Wolf | Pack call — summon spirit wolves | Burns energy fast |
-| 12 | Monkey | Throw — hurl a stone; swing from vines | Weak in water |
-| 13 | Early human | Firebrand — a torch that burns attackers | No natural armour |
-| 14 | Modern human | Build — the final escape machine at the altar | No natural weapons |
+### HUD
 
-## Worlds and bosses
+- **Health** (red) — reaching zero starts a death.
+- **Energy** (blue) — regenerates over time and pays for Split.
+- **EXP** (green) — fills the Evolve button's ring; the goal chip and the form
+  card show the same progress.
+- **Form card** — current name, level and the next level's requirement.
+- **Zone chip** — current depth in metres and the zone name.
+- **Evolve button** — `--p` ring tracks EXP; it pulses and reads `READY` when
+  you can evolve.
+- **Split button** — a radial cooldown sweep covers the icon while it recharges.
 
-| World | Forms | Look | Boss |
-|---|---|---|---|
-| 1 · Tiny Pond | 1–4 | Turquoise water, light shafts, coral seabed | **The Gulper** — a lantern-jawed pond mouth |
-| 2 · River & Swamp | 5–7 | Half water, half tooth; reeds and mud | **Miremaw** — a crocodile of the shallows |
-| 3 · Jungle & Sky | 8–9 | Green below, gold above; vines and sun | **Stormwing** — a pterosaur in the canopy |
-| 4 · Forest | 10–12 | A dusk that watches back; bioluminescence | **Old Grey** — the wolf that remembers |
-| 5 · Village | 13–14 | The last warm place; huts and lanterns | **The Loop Keeper** — the machine that keeps the cycle |
+## Controls
 
-Every world is wider than the screen and uses a follow camera with a slight
-look-ahead, plus its own hazards: vents and currents, cold mist and mud, thorns and
-wind, fog and fire. Bosses have telegraphed attacks, a phase change at 50% health,
-and an exposed window that takes extra damage.
+| Input | Action |
+|---|---|
+| `W` `A` `S` `D` / arrow keys | Swim in any direction |
+| Drag the thumb-stick | Swim (touch or mouse) |
+| `Space` / Split button | Split: clone + shockwave |
+| `E` / Evolve button | Evolve when EXP is full |
+| `Esc` / `P` / pause button | Pause |
+| `M` | Sound on/off |
+| `F` | Fullscreen |
+| `Enter` | Start / resume / restart |
+| `R` | Restart from pause or game over |
 
-## Screens
+The 16:9 stage scales to any viewport. On phones the controls are a left
+thumb-stick, a right Split button and a larger Evolve button; the HUD switches to
+a compact layout when the stage is scaled below 0.72. Portrait shows a "best
+played sideways" card with a **Play in this window** button, so narrow previews
+are never stuck. There are no timer watchdogs: pause simply stops the update.
 
-Start · How to play · Evolution tree (all 14 forms with stats) · Game · Pause ·
-Game over · Victory. The evolution tree is also reachable from the pause menu, and
-every form opens a detail card with its full stats, ability and weakness.
+## The endless ocean
+
+The world is a procedurally streamed 2D plane, not a set of levels:
+
+- Horizontal travel and depth are **unbounded** (the only soft limit is the
+  ocean surface above the starting pond).
+- Decoration chunks (rocks, kelp, coral) are generated deterministically from
+  chunk coordinates and recycled as you swim away.
+- Food, predators, bubbles and plankton spawn in a moving ring around the
+  camera; the population scales with view size and evolution level.
+- Five named depth zones fade into a sixth, the **Midnight Zone**, and the deep
+  keeps going:
+
+| Zone | Depth | Feel |
+|---|---|---|
+| Sunlit Shallows | 0–65 m | Bright turquoise, god rays, small viruses and diatoms |
+| Kelp Forest | 65–175 m | Green water, dense blades, worms join the hunt |
+| Coral Shelf | 175–300 m | Violet coral, jellies and ambush predators |
+| Twilight Trench | 300–440 m | Cold blue, eels and fish |
+| Abyssal Plain | 440–600 m | Near-black water, sparse bioluminescence |
+| Midnight Zone | 600 m+ | The open deep; the food is richer and so are the teeth |
+
+## Unlimited evolution
+
+`makeForm(level, seed)` generates a form deterministically from the run seed and
+the level, so dropping a level after death returns the body you had before.
+
+- Archetypes are chosen by band: microbe (1–3), worm (4–6), jelly/crustacean
+  (7–9), fish (10–12), amphibian/mammal (13–15), mammal/bird (16–18),
+  human/mammal (19–21), and a mixed energy/human/bird/mammal/fish pool from 22
+  upward.
+- Names are drawn from archetype-specific pools with random epithets
+  (`Golden`, `Void`, `Tidal`, …), so a bird is never called a dolphin.
+- Every form carries one passive trait: speed, max health, energy regen, EXP
+  gain, split cooldown, contact spines or slow health regeneration.
+- Level requirements grow as `20 × level^1.35`; food value grows with level and
+  with depth, so the pace stays readable while the numbers keep climbing. There
+  is no cap.
+
+Death and memory:
+
+- Death one and two return you one form lower with full health, a cleared
+  threat radius and a new permanent perk.
+- Death three ends the run. The start screen and game-over panel show the best
+  level and form ever reached.
 
 ## Technical notes
 
-- **One file.** `index.html` holds the CSS, DOM shell and the whole game engine.
-  There are no external requests.
-- **Art.** All creatures, bosses, terrain, props and UI icons are drawn from canvas
-  paths and gradients. The HUD icons are repainted on small canvases.
-- **Audio.** A tiny WebAudio synth generates every sound effect and the ambient
-  music. Audio starts on the first user gesture, as browsers require.
-- **Scaling.** `#stage` is a fixed 1280×720 box transformed with
-  `translate(...) scale(...)` from a top-left origin, so it fills wide screens,
-  letterboxes cleanly and never stretches. The canvas backing store is scaled by
-  device pixel ratio and clamped for performance.
-- **Touch.** Pointer Events with capture, dead-zone joystick math, and
-  `touch-action: none` on the controls. The stage itself is not scrollable.
-- **Safe areas.** HUD and controls use `env(safe-area-inset-*)`; the stage is
-  letterboxed on phones, which keeps controls away from notches.
-- **Responsive text.** When the stage is scaled below 0.72 (phone landscape), a
-  `compact` class enlarges HUD and menu text so it stays readable at physical size.
-- **Persistence.** `lifeLoop.save.v1` stores best form/world, runs, wins, sound and
-  music preferences, screen shake, and unlocked memory perks. To reset:
-  `localStorage.removeItem("lifeLoop.save.v1")`.
+- **One file.** `index.html` inlines markup, CSS, renderer, audio and save logic.
+- **Canvas, no assets.** Every rock, kelp blade, coral, creature, HUD glyph and
+  sound is generated in code. Sprites are pre-rendered once into offscreen
+  canvases; glows use cached radial-gradient sprites instead of per-entity
+  `shadowBlur`.
+- **Streaming.** Chunks and entities are generated around the camera and
+  discarded behind it, so memory and draw cost stay flat while the world grows
+  without end.
+- **Renderer.** 1280×720 design space scaled with one `transform`; the canvas is
+  resized for device pixel ratio and capped for performance. Parallax rocks,
+  caustics, god rays, bokeh, plankton and a foreground vignette build the water
+  column; the palette is chosen from the current depth.
+- **Responsive UI.** `body.compact` raises HUD sizes when the stage is small;
+  safe-area insets are respected on phones.
+- **Audio.** WebAudio oscillators and filtered noise, unlocked on the first
+  gesture, with a single mute toggle.
+- **No watchdog timers.** The game loop uses `requestAnimationFrame` with a
+  clamped delta; pause and death timers advance inside `update(dt)`.
 
-### Debug console
+## Debug API
 
-`window.LifeLoop` is exposed for testing:
+Open the console and use `window.LifeLoop`:
 
 ```js
-LifeLoop.state()                   // snapshot of the current run
-LifeLoop.debug.goto(world, stage)  // jump to a world/stage
-LifeLoop.debug.addEvo(100)         // fill the evolution bar
-LifeLoop.debug.killBoss()          // finish the current boss
-LifeLoop.debug.win()               // victory screen
-LifeLoop.debug.freeze() / resume() // stop/start the frame loop
+LifeLoop.start()                 // start a run
+LifeLoop.state()                 // level, form, hp, xp, depth, zone, camera…
+LifeLoop.screen                  // "start" | "game" | "pause" | "gameover"
+LifeLoop.debug.freeze()          // stop the loop for screenshots
+LifeLoop.debug.resume()
+LifeLoop.debug.step(1 / 60, 120)  // advance 120 fixed steps while frozen
+LifeLoop.debug.setScale(0.5)     // render at half resolution (readback-friendly)
+LifeLoop.debug.addXp(500)
+LifeLoop.debug.evolve()
+LifeLoop.debug.setLevel(20)
+LifeLoop.debug.gotoDepth(4200)   // jump to a zone and repopulate
+LifeLoop.debug.moveTo(12000, 3000)
+LifeLoop.debug.split()
+LifeLoop.debug.damage(40)
+LifeLoop.debug.kill()
+LifeLoop.debug.god(true / false)
+LifeLoop.debug.spawnFood("gold")
+LifeLoop.debug.spawnPred("fish")
+LifeLoop.debug.clearPreds()
+LifeLoop.debug.resetSave()
 ```
 
-## Files
+## The 14-form odyssey
 
-- `index.html` — the entire game.
-- `README.md` — this document.
+[`odyssey.html`](odyssey.html) is the original story game, preserved in full.
+Start as a bacterium in the Tiny Pond and climb fourteen hand-authored forms
+across five worlds (Tiny Pond, River & Swamp, Jungle & Sky, Forest, Village),
+with a boss gate per world and a final altar build. It keeps its own controls
+(hold `Space` for burrow/camouflage/build abilities), its evolution tree, its
+memory perks and its ending screen. The endless game links to it from the start
+screen; it is also self-contained and can be opened on its own.

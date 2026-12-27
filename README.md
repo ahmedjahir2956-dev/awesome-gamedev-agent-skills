@@ -477,15 +477,19 @@ Beat the clock by threading traffic, chaining near misses and burning nitro.
 Serve the folder with any static server and open it in a browser; see
 [`car-game/README.md`](car-game/README.md) for controls and how the engine works.
 
-[`life-loop/`](life-loop/) contains **Life Loop**, a 14-form evolution odyssey in
-a single self-contained HTML file. Start as a bacterium, eat and evolve through
-pond, river, jungle, forest and village, fight a boss in each world and build a
-machine to escape the cycle. Death drops you back one form and leaves a permanent
-memory perk; three deaths end the run. It is drawn entirely with canvas shapes,
-scales as a 16:9 landscape stage with a follow camera, and has a touch joystick,
-safe-area-aware controls and a fullscreen/landscape mode. Open
-[`life-loop/index.html`](life-loop/index.html) or see
-[`life-loop/README.md`](life-loop/README.md) for controls, forms and the debug API.
+[`life-loop/`](life-loop/) contains **Life Loop**, a dependency-free evolution
+game in two self-contained HTML files. [`index.html`](life-loop/index.html) is
+**Endless Evolution**: a paramecium in an unbounded, procedurally streamed ocean,
+with health/energy/EXP bars, a Split decoy, an Evolve button and forms generated
+without a level cap — from microbe to fish to human to something past all of
+those. Dying drops one form and leaves a permanent memory perk; three deaths end
+the run. [`odyssey.html`](life-loop/odyssey.html) preserves the original 14-form,
+5-world story with bosses, an evolution tree and an ending. Both are drawn
+entirely with canvas shapes, scale as a 16:9 stage with a follow camera, and ship
+with a touch joystick, safe-area-aware controls and landscape/portrait handling.
+Open [`life-loop/index.html`](life-loop/index.html) or see
+[`life-loop/README.md`](life-loop/README.md) for controls, zones, evolution rules
+and the debug API.
 
 ## Contributing
 
