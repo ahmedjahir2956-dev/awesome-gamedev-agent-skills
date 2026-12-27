@@ -843,7 +843,7 @@ function layout() {
   renderScale = clamp(s * dpr * debugPixelScale, 0.4, 2.25);
   DOM.canvas.width = Math.round(W * renderScale);
   DOM.canvas.height = Math.round(H * renderScale);
-  ctx = DOM.canvas.getContext("2d", { alpha: true });
+  ctx = DOM.canvas.getContext("2d", { alpha: false });
   ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
 
   isPortrait = vh > vw * 1.02;
