@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#031318" />
+<title>Life Loop — Endless Evolution</title>
+<meta name="description" content="Eat, split, and evolve without end in an infinite living ocean. One tiny creature, unlimited forms." />
+<style>
+:root{
+  --ink:#04121a;
+  --ink2:#071d26;
+  --paper:#f4f8ef;
+  --muted:#a7c7c3;
+  --teal:#5ee0b5;
+  --teal-d:#1f8f78;
+  --cyan:#54d6ff;
+  --gold:#ffc24a;
+  --gold-d:#b47a1e;
+  --red:#ff4d5e;
+  --glass:linear-gradient(160deg, rgba(9,38,48,.92), rgba(4,19,26,.86));
+  --line:rgba(120,232,205,.30);
+  --shadow:0 10px 26px rgba(0,0,0,.32);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#031318}
+body{
+  font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;
+  color:var(--paper);
+  user-select:none;-webkit-user-select:none;
+  touch-action:none;
+}
+#stage{
+  position:absolute;left:0;top:0;width:1280px;height:720px;
+  transform-origin:0 0;overflow:hidden;
+  background:#04141c;
+}
+#game{position:absolute;inset:0;width:1280px;height:720px;display:block}
+#gl{position:absolute;inset:0;width:1280px;height:720px;display:none;background:transparent;pointer-events:none;z-index:2}
+body.webgl #gl{display:block}
+body.webgl #game{display:block}
+.hidden{display:none !important}
+
+/* ============================ HUD ============================ */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:10}
+#hud .clickable{pointer-events:auto}
+.hud-left{position:absolute;left:18px;top:12px;width:344px;min-width:0}
+.brand-row{display:flex;align-items:center;gap:12px}
+.avatar-wrap{
+  width:76px;height:76px;border-radius:50%;flex:0 0 76px;position:relative;
+  background:radial-gradient(circle at 38% 32%, #1d6673, #06222c 72%);
+  border:2px solid rgba(140,245,220,.55);
+  box-shadow:0 0 0 3px rgba(5,26,34,.7), inset 0 0 18px rgba(94,224,181,.25), 0 6px 18px rgba(0,0,0,.35);
+  overflow:hidden;
+}
+#avatar{width:100%;height:100%;display:block}
+.brand-col{flex:1;min-width:0}
+.wordmark{
+  font-family:"Arial Black","Trebuchet MS",sans-serif;
+  font-size:31px;line-height:.92;letter-spacing:-.5px;
+  color:#eafff6;text-shadow:0 2px 0 #05222b,0 0 22px rgba(84,214,255,.35);
+  white-space:nowrap;
+}
+.wordmark em{font-style:normal;color:var(--cyan)}
+.zone-chip{
+  margin-top:7px;display:inline-flex;align-items:center;gap:7px;max-width:270px;
+  font:700 12.5px/1 "Trebuchet MS",sans-serif;letter-spacing:.02em;color:#bfe9e2;
+  background:linear-gradient(180deg, rgba(13,55,66,.95), rgba(6,28,37,.95));
+  border:1px solid rgba(120,232,205,.34);border-radius:999px;padding:7px 12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.zone-chip .chev{width:9px;height:9px;flex:0 0 9px;opacity:.7}
+.form-card{
+  margin-top:10px;padding:11px 14px 10px;border-radius:15px;
+  background:var(--glass);border:1px solid rgba(120,232,205,.26);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.form-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#formName{min-width:0;font:900 22px/1.05 "Trebuchet MS",sans-serif;color:#f6fff8;text-shadow:0 2px 0 rgba(0,0,0,.35);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.form-top .lv{font:900 15px/1 "Trebuchet MS",sans-serif;color:var(--gold);text-shadow:0 1px 0 #3d2600;flex:0 0 auto}
+#xpLine{margin-top:5px;font:700 11.5px/1.2 "Trebuchet MS",sans-serif;color:#9fc9c4;letter-spacing:.01em}
+#xpLine span{color:#6f9a96}
+.mini-track{margin-top:6px;height:5px;border-radius:4px;background:rgba(3,18,24,.85);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+#xpMini{display:block;height:100%;width:0%;border-radius:4px;background:linear-gradient(90deg,#63ffa1,#d8ff72);box-shadow:0 0 8px rgba(99,255,161,.55);transition:width .18s ease-out}
+.goal-chip{
+  margin-top:8px;display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border-radius:12px;
+  background:linear-gradient(180deg, rgba(10,44,54,.9), rgba(5,24,32,.9));
+  border:1px solid rgba(120,232,205,.24);box-shadow:var(--shadow);
+  font:700 12.5px/1 "Trebuchet MS",sans-serif;color:#d7f2ea;white-space:nowrap;
+}
+.goal-chip svg{width:15px;height:15px;flex:0 0 15px;color:#9fe9d3}
+.goal-chip b{margin-left:auto;color:var(--gold);font-weight:900}
+.goal-chip.ready{border-color:rgba(255,194,74,.65);background:linear-gradient(180deg,#3a2a08,#1c1604);color:#ffe9b0}
+.goal-chip.ready b{color:#ffe9b0}
+
+/* bars */
+.hud-bars{
+  position:absolute;left:51%;top:12px;transform:translateX(-50%);
+  width:560px;padding:10px 12px;border-radius:16px;
+  background:var(--glass);border:1px solid rgba(120,232,205,.26);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.06);
+  display:flex;flex-direction:column;gap:6px;
+}
+.bar-row{display:flex;align-items:center;gap:9px;height:28px}
+.bar-row .bicon{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center}
+.bar-row .bicon svg{width:100%;height:100%}
+.bar-row.health .bicon{color:var(--red)}
+.bar-row.energy .bicon{color:var(--cyan)}
+.bar-row.exp .bicon{color:var(--gold)}
+.bar-row .blabel{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden}
+.btrack{
+  position:relative;flex:1;height:17px;border-radius:9px;overflow:hidden;
+  background:linear-gradient(180deg,#031016,#061e26);
+  border:1px solid rgba(150,240,220,.16);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.55);
+}
+.bfill{
+  display:block;height:100%;width:100%;border-radius:8px;position:relative;
+  transition:width .16s linear;
+}
+.bfill::after{
+  content:"";position:absolute;inset:1px 2px auto;height:42%;border-radius:6px;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0));
+}
+.bar-row.health .bfill{background:linear-gradient(90deg,#e8384f,#ff6d63)}
+.bar-row.energy .bfill{background:linear-gradient(90deg,#1eb8e8,#66e6ff)}
+.bar-row.exp .bfill{background:linear-gradient(90deg,#4fe08a,#c8ff70)}
+.bar-row.air .bicon{color:#a8f0ff}
+.bar-row.air .bfill{background:linear-gradient(90deg,#38c8f0,#c8fbff)}
+.bar-row.air.low .bfill{background:linear-gradient(90deg,#ff7a52,#ffd2a0)}
+.bar-row.air.low .bval{color:#ffc9a8}
+.growth-line{display:flex;align-items:center;gap:8px;margin-top:7px;font:800 10px/1 "Trebuchet MS",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(210,255,244,.62)}
+.growth-line span{flex:0 0 auto}
+.growth-line .mini-track{flex:1;height:6px;border-radius:4px;background:rgba(4,24,30,.85);border:1px solid rgba(150,240,220,.18);overflow:hidden}
+.growth-line .mini-track i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#6ee8b0,#d8ff8a);transition:width .18s ease}
+.growth-line b{flex:0 0 auto;font:900 11px/1 "Trebuchet MS",sans-serif;color:#e8ffe8;letter-spacing:0}
+.stage-line{margin-top:6px;font:800 10px/1.35 "Trebuchet MS",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(190,245,255,.55)}
+body.compact .growth-line{margin-top:4px;font-size:8.5px;gap:6px}
+body.compact .stage-line{display:none}
+.bval{width:44px;text-align:right;font:900 15px/1 "Trebuchet MS",sans-serif;color:#f2fff9;text-shadow:0 1px 2px #000;flex:0 0 44px}
+
+.hud-right{position:absolute;right:16px;top:12px;display:flex;gap:10px}
+.round-btn{
+  width:54px;height:54px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(circle at 36% 28%, #1a5866, #071f28 72%);
+  border:2px solid rgba(130,240,215,.45);
+  box-shadow:0 5px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.14);
+  color:#dffbf2;pointer-events:auto;
+}
+.round-btn svg{width:23px;height:23px}
+.round-btn:active{transform:translateY(2px)}
+.round-btn.off{color:#6a8b88;border-color:rgba(120,180,175,.22)}
+
+/* ============================ CONTROLS ============================ */
+#controls{position:absolute;inset:0;pointer-events:none;z-index:11;display:none}
+#controls.on{display:block}
+#joy{
+  position:absolute;left:26px;bottom:24px;width:168px;height:168px;border-radius:50%;
+  pointer-events:auto;touch-action:none;
+  background:radial-gradient(circle at 50% 42%, rgba(14,62,74,.55), rgba(4,21,28,.35) 70%);
+  border:2px solid rgba(110,230,210,.40);
+  box-shadow:0 0 0 6px rgba(5,28,36,.35), inset 0 0 30px rgba(84,214,255,.12), 0 10px 22px rgba(0,0,0,.35);
+}
+#joy::after{
+  content:"";position:absolute;inset:14px;border-radius:50%;
+  border:1px dashed rgba(130,240,215,.18);
+}
+#joy .arrows{position:absolute;inset:0;color:rgba(170,245,230,.55)}
+#joy .arrows svg{position:absolute;width:17px;height:17px;left:50%;top:50%}
+#joy .arrows .n{transform:translate(-50%,-64px)}
+#joy .arrows .s{transform:translate(-50%,47px) rotate(180deg)}
+#joy .arrows .w{transform:translate(-64px,-50%) rotate(-90deg)}
+#joy .arrows .e{transform:translate(47px,-50%) rotate(90deg)}
+#joyKnob{
+  position:absolute;left:50%;top:50%;width:74px;height:74px;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 38% 30%, #a9fff0, #38d8d0 34%, #0b6f80 78%);
+  border:2px solid rgba(210,255,248,.65);
+  box-shadow:0 0 22px rgba(84,214,255,.5), inset 0 -6px 12px rgba(0,30,40,.4), 0 6px 12px rgba(0,0,0,.4);
+}
+#joyKnob::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,255,255,.65),rgba(255,255,255,0) 70%)}
+
+#splitBtn{
+  position:absolute;right:178px;bottom:30px;width:104px;height:104px;border-radius:50%;
+  pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:#e8fffb;
+  background:radial-gradient(circle at 36% 28%, #1f6d86, #062734 70%);
+  border:2px solid rgba(120,235,255,.55);
+  box-shadow:0 0 0 5px rgba(4,26,34,.45), 0 0 22px rgba(84,214,255,.25), inset 0 1px 0 rgba(255,255,255,.16);
+}
+#splitBtn svg{width:29px;height:29px;color:#8ef0ff;filter:drop-shadow(0 0 6px rgba(84,214,255,.6))}
+#splitBtn b{font:900 13px/1 "Trebuchet MS",sans-serif;letter-spacing:.03em}
+#splitBtn .cd{
+  position:absolute;inset:-2px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(rgba(3,14,20,.78) calc(var(--cd,0) * 1turn), rgba(3,14,20,0) 0);
+  -webkit-mask:radial-gradient(circle, transparent 0 58%, #000 60%);
+          mask:radial-gradient(circle, transparent 0 58%, #000 60%);
+  opacity:0;transition:opacity .15s;
+}
+#splitBtn.cooling .cd{opacity:1}
+#splitBtn.cooling svg,#splitBtn.cooling b{opacity:.55}
+#splitBtn:active{transform:translateY(2px) scale(.98)}
+
+#eatBtn{
+  position:absolute;right:196px;bottom:152px;width:92px;height:92px;border-radius:50%;
+  pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:#eafff5;background:radial-gradient(circle at 36% 28%, #1f7a52, #052a24 72%);
+  border:2px solid rgba(120,255,205,.55);box-shadow:0 0 0 5px rgba(3,24,20,.4),0 0 20px rgba(80,255,190,.22),inset 0 1px 0 rgba(255,255,255,.15);
+  -webkit-user-select:none;user-select:none;touch-action:none;
+}
+#eatBtn svg{width:28px;height:28px;color:#9dffd6;filter:drop-shadow(0 0 6px rgba(80,255,190,.55))}
+#eatBtn b{font:900 12px/1 "Trebuchet MS",sans-serif;letter-spacing:.03em}
+#eatBtn em{font:700 9px/1 "Trebuchet MS",sans-serif;font-style:normal;opacity:.7}
+#eatBtn:active,#eatBtn.held{transform:translateY(2px) scale(.98);border-color:rgba(190,255,230,.9);box-shadow:0 0 0 5px rgba(3,24,20,.4),0 0 30px rgba(80,255,190,.45)}
+#eatBtn.noTarget{opacity:.72}
+#eatBtn.hasTarget{border-color:rgba(190,255,230,.95);box-shadow:0 0 0 6px rgba(80,255,190,.18),0 0 34px rgba(80,255,190,.5),inset 0 1px 0 rgba(255,255,255,.2);animation:eatPulse 0.8s ease-in-out infinite}
+@keyframes eatPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+#evolveBtn{
+  position:absolute;right:28px;bottom:20px;width:142px;height:142px;border-radius:50%;
+  pointer-events:auto;cursor:pointer;display:grid;place-items:center;padding:0;border:0;background:transparent;
+}
+#evolveBtn .ring{
+  position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(var(--gold) calc(var(--p,0) * 1%), rgba(255,194,74,.16) 0);
+  -webkit-mask:radial-gradient(circle, transparent 0 74%, #000 76%);
+          mask:radial-gradient(circle, transparent 0 74%, #000 76%);
+  filter:drop-shadow(0 0 8px rgba(255,194,74,.35));
+}
+#evolveBtn .core{
+  position:relative;
+  width:118px;height:118px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:#3a2400;
+  background:radial-gradient(circle at 38% 26%, #ffe9a6, #ffc24a 44%, #d58b1c 82%);
+  border:2px solid #fff0bd;
+  box-shadow:0 8px 18px rgba(0,0,0,.35), inset 0 -8px 16px rgba(120,60,0,.28), 0 0 26px rgba(255,194,74,.28);
+}
+#evolveBtn .core svg{width:34px;height:34px;color:#4a2c00}
+#evolveBtn .core b{font:900 14px/1 "Trebuchet MS",sans-serif;letter-spacing:.02em}
+#evolveBtn .core em{font:700 10px/1 "Trebuchet MS",sans-serif;font-style:normal;opacity:.72}
+#evolveBtn.ready .core{animation:evolvePulse 1.6s ease-in-out infinite}
+#evolveBtn.ready .core::after{
+  content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid rgba(255,230,150,.55);
+  animation:evolveRing 1.6s ease-out infinite;
+}
+#evolveBtn:active .core{transform:translateY(2px)}
+@keyframes evolvePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes evolveRing{0%{transform:scale(.94);opacity:.8}100%{transform:scale(1.15);opacity:0}}
+
+/* ============================ SCREENS ============================ */
+.screen{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:34px}
+.screen.on{display:flex}
+#scr-start{
+  justify-content:flex-start;padding-left:64px;
+  background:linear-gradient(90deg, rgba(2,11,15,.94) 0%, rgba(2,11,15,.80) 38%, rgba(2,11,15,.30) 62%, rgba(2,11,15,0) 82%);
+}
+.start-inner{width:560px;max-width:70%;position:relative;z-index:2}
+.kicker{display:flex;align-items:center;gap:10px;font:900 12px/1 "Trebuchet MS",sans-serif;letter-spacing:.22em;color:#8fe6cf;text-transform:uppercase}
+.kicker i{display:block;width:34px;height:2px;background:linear-gradient(90deg,var(--teal),transparent)}
+.title-xl{
+  margin-top:14px;font-family:"Arial Black","Trebuchet MS",sans-serif;
+  font-size:84px;line-height:.86;letter-spacing:-3px;color:#f2fff8;
+  text-shadow:0 5px 0 #06303a, 0 0 44px rgba(94,224,181,.28);
+}
+.title-xl em{font-style:normal;display:block;color:var(--cyan);text-shadow:0 5px 0 #062a3a,0 0 40px rgba(84,214,255,.3)}
+.tagline{margin-top:18px;font:700 17px/1.5 "Trebuchet MS",sans-serif;color:#c4e6de;max-width:500px}
+.tagline b{color:var(--teal)}
+.start-actions{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{
+  appearance:none;border:0;cursor:pointer;font:900 15px/1 "Trebuchet MS",sans-serif;letter-spacing:.03em;
+  border-radius:999px;padding:15px 28px;display:inline-flex;align-items:center;gap:10px;
+  color:#04231d;background:linear-gradient(180deg,#9bffd4,#48d9ae);border-bottom:3px solid #1c8a6c;
+  box-shadow:0 7px 18px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform .1s;
+}
+.btn:active{transform:translateY(2px);border-bottom-width:1px}
+.btn svg{width:17px;height:17px}
+.btn.ghost{
+  color:#dff5ee;background:linear-gradient(180deg, rgba(14,52,62,.9), rgba(6,26,34,.9));
+  border:1px solid rgba(120,232,205,.32);border-bottom:3px solid rgba(0,0,0,.45);
+  box-shadow:var(--shadow);
+}
+.btn.small{padding:12px 18px;font-size:13px}
+.start-note{margin-top:22px;font:700 12.5px/1.5 "Trebuchet MS",sans-serif;color:#7fa9a3}
+.start-note a{color:#9fe9d3;text-decoration:none;border-bottom:1px dashed rgba(159,233,211,.5)}
+.start-stats{margin-top:10px;display:flex;gap:18px;font:700 12px/1 "Trebuchet MS",sans-serif;color:#6f9993}
+.start-stats b{color:#d6f5ea}
+
+.panel{
+  width:760px;max-width:94%;border-radius:24px;padding:28px 32px;
+  background:linear-gradient(165deg, rgba(9,36,45,.97), rgba(3,16,22,.97));
+  border:1px solid rgba(120,232,205,.32);
+  box-shadow:0 26px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.07);
+  position:relative;
+}
+.panel.wide{width:980px}
+.panel h2{font-family:"Arial Black",sans-serif;font-size:36px;line-height:1;letter-spacing:-1px}
+.panel h2 em{font-style:normal;color:var(--cyan)}
+.panel .sub{margin-top:8px;font:700 14px/1.5 "Trebuchet MS",sans-serif;color:#a9cfc8}
+.panel-close{
+  position:absolute;right:18px;top:16px;width:38px;height:38px;border-radius:50%;cursor:pointer;
+  background:rgba(5,26,34,.8);border:1px solid rgba(120,232,205,.3);color:#dff7ef;display:grid;place-items:center;
+}
+.panel-close svg{width:16px;height:16px}
+.panel-actions{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap}
+
+.how-grid{margin-top:20px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.how-card{background:rgba(6,28,36,.75);border:1px solid rgba(120,232,205,.16);border-radius:14px;padding:14px 16px}
+.how-card h3{font:900 12px/1 "Trebuchet MS",sans-serif;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
+.how-card p{margin-top:7px;font:600 13px/1.5 "Trebuchet MS",sans-serif;color:#c0e0d9}
+.how-card p b{color:#fff}
+.how-card kbd{
+  display:inline-block;min-width:22px;text-align:center;padding:3px 6px;border-radius:6px;
+  background:#0c3540;border:1px solid #2d6b74;border-bottom-width:2px;
+  font:900 11px/1 "Trebuchet MS",sans-serif;color:#dffaf2;
+}
+
+.result-row{display:flex;gap:26px;margin-top:18px;flex-wrap:wrap}
+.result-stat{min-width:120px}
+.result-stat span{display:block;font:900 11px/1 "Trebuchet MS",sans-serif;letter-spacing:.14em;color:#7fa9a3;text-transform:uppercase}
+.result-stat b{display:block;margin-top:6px;font:900 26px/1 "Trebuchet MS",sans-serif;color:#f2fff8}
+.result-stat em{display:block;margin-top:3px;font:700 12px/1.3 "Trebuchet MS",sans-serif;font-style:normal;color:#a9cfc8}
+.death-pips{display:flex;gap:7px;margin-top:14px}
+.death-pip{width:12px;height:12px;border-radius:50%;background:#ff5a5f;box-shadow:0 0 8px rgba(255,90,95,.6)}
+.death-pip.lost{background:#2a3a3d;box-shadow:none}
+
+/* evolution reveal */
+#evolveReveal{
+  position:absolute;inset:0;z-index:26;display:none;align-items:center;justify-content:center;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%, rgba(255,220,130,.16), rgba(0,0,0,0) 55%);
+}
+#evolveReveal.on{display:flex;animation:revealIn .28s ease-out}
+.reveal-card{
+  width:520px;padding:24px 26px 22px;border-radius:22px;text-align:center;position:relative;
+  background:linear-gradient(170deg, rgba(46,35,7,.97), rgba(7,24,28,.97));
+  border:2px solid rgba(255,208,105,.7);
+  box-shadow:0 0 60px rgba(255,194,74,.3), 0 24px 50px rgba(0,0,0,.5);
+}
+.reveal-card .ev-kicker{font:900 11px/1 "Trebuchet MS",sans-serif;letter-spacing:.28em;color:#ffd98a;text-transform:uppercase}
+.reveal-art{width:112px;height:112px;margin:10px auto 4px;position:relative}
+.reveal-art canvas{width:112px;height:112px}
+.reveal-card h3{font-family:"Arial Black",sans-serif;font-size:34px;line-height:1;letter-spacing:-1px;color:#fff6de}
+.reveal-card .ev-lv{margin-top:7px;font:900 13px/1 "Trebuchet MS",sans-serif;color:var(--gold)}
+.reveal-card .ev-trait{margin-top:11px;font:700 13px/1.45 "Trebuchet MS",sans-serif;color:#ffe9b8}
+.reveal-card .ev-trait b{color:#fff}
+@keyframes revealIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+
+#zoneBanner{
+  position:absolute;left:50%;top:132px;transform:translateX(-50%);z-index:18;text-align:center;pointer-events:none;
+  opacity:0;transition:opacity .4s;
+}
+#zoneBanner.on{opacity:1}
+#zoneBanner b{
+  display:block;font-family:"Arial Black",sans-serif;font-size:34px;line-height:1;letter-spacing:-.5px;
+  color:#eafff8;text-shadow:0 3px 0 rgba(0,0,0,.35), 0 0 26px rgba(94,224,181,.35);
+}
+#zoneBanner span{display:block;margin-top:6px;font:800 12px/1 "Trebuchet MS",sans-serif;letter-spacing:.24em;color:#9fe9d3;text-transform:uppercase}
+
+#toast{
+  position:absolute;left:50%;bottom:126px;transform:translateX(-50%) translateY(8px);z-index:28;
+  max-width:520px;text-align:center;padding:11px 18px;border-radius:12px;
+  background:rgba(3,18,24,.94);border:1px solid rgba(120,232,205,.34);
+  font:800 13px/1.35 "Trebuchet MS",sans-serif;color:#e2fff6;
+  box-shadow:var(--shadow);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.warn{border-color:rgba(255,194,74,.55);color:#ffe9b0}
+#toast.bad{border-color:rgba(255,90,95,.55);color:#ffc9c9}
+
+/* rotate overlay */
+#rotate{
+  position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%,#0b3038,#02090c 80%);color:var(--paper);text-align:center;
+  padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));
+}
+#rotate.on{display:flex}
+.rotate-inner{max-width:420px}
+.phone{
+  width:92px;height:152px;border:4px solid var(--paper);border-radius:18px;margin:0 auto 22px;position:relative;
+  animation:turnPhone 2.6s ease-in-out infinite;box-shadow:0 0 0 8px rgba(94,224,181,.08);
+}
+.phone::before{content:"";position:absolute;left:50%;top:8px;transform:translateX(-50%);width:28px;height:4px;border-radius:3px;background:rgba(255,246,223,.5)}
+.phone::after{content:"";position:absolute;inset:18px 10px 20px;border-radius:10px;background:linear-gradient(160deg,#5ee0b5,#1c6a6a);opacity:.7}
+@keyframes turnPhone{0%,20%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+#rotate h2{font-family:"Arial Black",sans-serif;font-size:34px;line-height:1.05;letter-spacing:-.02em}
+#rotate p{font-size:15px;color:#a9cfc8;line-height:1.5;margin-top:10px;font-weight:600}
+#rotate .r-btn{
+  margin-top:18px;font:900 13px/1 "Trebuchet MS",Verdana,sans-serif;letter-spacing:.08em;
+  color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 4px 0 var(--ink);
+}
+#rotate .r-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#rotate .r-note{font-size:12px;color:#6f938d;margin-top:16px}
+
+/* compact HUD for phone landscape */
+body.compact .hud-left{width:316px;left:12px;top:10px}
+body.compact .avatar-wrap{width:62px;height:62px;flex-basis:62px}
+body.compact .wordmark{font-size:25px}
+body.compact .zone-chip{font-size:11px;padding:6px 9px;margin-top:5px}
+body.compact .form-card{margin-top:7px;padding:8px 11px}
+body.compact #formName{font-size:19px}
+body.compact .form-top .lv{font-size:13px}
+body.compact #xpLine{font-size:11px}
+body.compact .goal-chip{font-size:11px;padding:7px 10px;margin-top:6px}
+body.compact .hud-bars{width:440px;padding:8px 10px;top:10px}
+body.compact .bar-row{height:23px;gap:7px}
+body.compact .bar-row .bicon{width:18px;height:18px;flex-basis:18px}
+body.compact .btrack{height:14px}
+body.compact .bval{font-size:13.5px;width:38px;flex-basis:38px}
+body.compact .hud-right{gap:7px;top:10px;right:12px}
+body.compact .round-btn{width:58px;height:58px}
+body.compact .round-btn svg{width:23px;height:23px}
+body.compact #joy{width:150px;height:150px;left:16px;bottom:16px}
+body.compact #joyKnob{width:64px;height:64px}
+body.compact #splitBtn{width:92px;height:92px;right:158px;bottom:22px}
+body.compact #eatBtn{right:166px;bottom:132px;width:82px;height:82px}
+body.compact #evolveBtn{width:124px;height:124px;right:18px;bottom:14px}
+body.compact #evolveBtn .core{width:104px;height:104px}
+body.compact .screen{padding:22px}
+body.compact #scr-start{padding-left:40px}
+body.compact .title-xl{font-size:60px}
+body.compact .tagline{font-size:15px}
+body.compact .start-inner{width:460px}
+body.compact .panel{width:820px;max-height:660px;overflow:auto}
+body.compact .panel h2{font-size:30px}
+
+@media (prefers-reduced-motion: reduce){
+  #evolveBtn.ready .core{animation:none}
+  #evolveBtn.ready .core::after{animation:none;opacity:.5}
+  .phone{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <canvas id="gl" width="1280" height="720"></canvas>
+
+  <!-- ==================== HUD ==================== -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="brand-row">
+        <div class="avatar-wrap"><canvas id="avatar" width="112" height="112"></canvas></div>
+        <div class="brand-col">
+          <div class="wordmark">LIFE <em>LOOP</em></div>
+          <div class="zone-chip"><span id="zoneName">0 m · Sunlit Shallows</span><svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4l3 3 3-3"/></svg></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-top"><span id="formName">Paramecium</span><span class="lv" id="formLv">Lv. 1</span></div>
+        <div id="xpLine">XP: 0 / 20 <span>(Next: Level 2)</span></div>
+        <div class="mini-track"><i id="xpMini"></i></div>
+        <div class="growth-line"><span>Growth</span><div class="mini-track"><i id="growthMini"></i></div><b id="growthVal">1.0</b></div>
+        <div class="stage-line" id="stageLine">Stage 1 · Microscopic water</div>
+      </div>
+      <div class="goal-chip" id="goalChip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M7 3v7a4 4 0 008 0V3"/><path d="M4 3h6M14 3h6M11 14v7M7 21h8"/></svg>
+        <span id="goalText">Eat food to evolve</span><b id="goalPct">0%</b>
+      </div>
+    </div>
+
+    <div class="hud-bars">
+      <div class="bar-row health">
+        <span class="blabel">Health</span>
+        <span class="bicon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8.5-5.4-8.5-11A4.7 4.7 0 0112 6.6 4.7 4.7 0 0120.5 10c0 5.6-8.5 11-8.5 11z"/></svg></span>
+        <span class="btrack"><i class="bfill" id="hpFill"></i></span>
+        <b class="bval" id="hpVal">100</b>
+      </div>
+      <div class="bar-row energy">
+        <span class="blabel">Energy</span>
+        <span class="bicon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2L4 14h6l-1.5 8L20 9h-7l.5-7z"/></svg></span>
+        <span class="btrack"><i class="bfill" id="enFill"></i></span>
+        <b class="bval" id="enVal">100</b>
+      </div>
+      <div class="bar-row air" id="airRow" style="display:none">
+        <span class="blabel">Air</span>
+        <span class="bicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h11a3 3 0 100-6M3 12h16a3 3 0 110 6M3 16h8"/></svg></span>
+        <span class="btrack"><i class="bfill" id="airFill"></i></span>
+        <b class="bval" id="airVal">100</b>
+      </div>
+      <div class="bar-row exp">
+        <span class="blabel">Exp</span>
+        <span class="bicon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9 2.9-6z"/></svg></span>
+        <span class="btrack"><i class="bfill" id="expFill"></i></span>
+        <b class="bval" id="expVal">0/20</b>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button class="round-btn clickable" id="settingsBtn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H21a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>
+      </button>
+      <button class="round-btn clickable" id="soundBtn" type="button" aria-label="Sound">
+        <svg class="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 010 7"/><path d="M19 6a8.5 8.5 0 010 12"/></svg>
+      </button>
+      <button class="round-btn clickable" id="pauseBtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.4"/><rect x="14" y="5" width="4" height="14" rx="1.4"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== CONTROLS ==================== -->
+  <div id="controls">
+    <div id="joy">
+      <div class="arrows">
+        <svg class="n" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12l6-6 6 6"/></svg>
+        <svg class="s" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12l6-6 6 6"/></svg>
+        <svg class="w" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12l6-6 6 6"/></svg>
+        <svg class="e" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12l6-6 6 6"/></svg>
+      </div>
+      <div id="joyKnob"></div>
+    </div>
+    <button id="eatBtn" type="button" aria-label="Hold to eat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8-3.6 8-8 8"/><path d="M5 13c2.2 2 4.6 3 7.5 3s5.3-1 7.5-3"/><path d="M9 9.5v2M15 9.5v2"/></svg>
+      <b>Eat</b><em>HOLD</em>
+    </button>
+    <button id="splitBtn" type="button" aria-label="Split">
+      <span class="cd"></span>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.2 2L4 13.8h6L8.8 22 20 10.2h-7L13.2 2z"/></svg>
+      <b>Split</b>
+    </button>
+    <button id="evolveBtn" type="button" aria-label="Evolve">
+      <span class="ring"></span>
+      <span class="core">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 2.8c0 4.4 8 4.8 8 9.2s-8 4.8-8 9.2"/><path d="M16 2.8c0 4.4-8 4.8-8 9.2s8 4.8 8 9.2"/></svg>
+        <b>Evolve</b>
+        <em id="evolveCost">20 XP</em>
+      </span>
+    </button>
+  </div>
+
+  <!-- ==================== START ==================== -->
+  <div class="screen on" id="scr-start">
+    <div class="start-inner">
+      <div class="kicker"><i></i> An infinite evolution</div>
+      <h1 class="title-xl">LIFE<em>LOOP</em></h1>
+      <p class="tagline">One tiny creature. An ocean with no edges. Eat, split, and evolve into <b>anything</b> — from a paramecium to something the deep has never named.</p>
+      <div class="start-actions">
+        <button class="btn" data-act="play" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8V4z"/></svg>
+          BEGIN THE LOOP
+        </button>
+        <button class="btn ghost" data-act="howto" type="button">HOW TO PLAY</button>
+      </div>
+      <div class="start-note">
+        <span id="bestLine">Best form: none yet</span> ·
+        <a href="odyssey.html">Play the 14-form story</a>
+      </div>
+      <div class="start-stats">
+        <span><b id="statRuns">0</b> runs</span>
+        <span><b id="statDeaths">0</b> lives ended</span>
+        <span><b>∞</b> forms</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HOW TO ==================== -->
+  <div class="screen" id="scr-howto">
+    <div class="panel wide">
+      <button class="panel-close" data-act="back" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+      <h2>HOW THE <em>LOOP</em> WORKS</h2>
+      <p class="sub">One unbroken chain from a single cell to an ultimate predator. Eat, grow, evolve through six stages — then survive on land.</p>
+      <div class="how-grid">
+        <div class="how-card">
+          <h3>Swim &amp; Walk</h3>
+          <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows, or drag the thumb-stick. Swim the ocean; after lungs evolve, climb out and walk, jump and hunt on land.</p>
+        </div>
+        <div class="how-card">
+          <h3>Hold to Eat</h3>
+          <p>Hold <kbd>E</kbd> or the green <b>EAT</b> button. Your mouth pulls in the nearest smaller creature or food. Anything weaker can be eaten — anything stronger can eat you.</p>
+        </div>
+        <div class="how-card">
+          <h3>Grow</h3>
+          <p>Food raises your <b>mass</b> and <b>size</b>; growth surges make your body larger, tougher and able to swallow bigger prey.</p>
+        </div>
+        <div class="how-card">
+          <h3>Evolve</h3>
+          <p><kbd>V</kbd> when EXP is full. Six stages rebuild your body and unlock new movement, abilities and prey.</p>
+        </div>
+        <div class="how-card">
+          <h3>One Life</h3>
+          <p>If a larger creature eats you, the journey ends. Rebirth starts again as a microscopic cell in a fresh ecosystem.</p>
+        </div>
+        <div class="how-card">
+          <h3>Food Chain</h3>
+          <p>Every creature hunts on its own. Size and strength decide who eats whom — flee, compete, or become the apex.</p>
+        </div>
+      </div>
+      <div class="panel-actions">
+        <button class="btn" data-act="play" type="button">BEGIN THE LOOP</button>
+        <button class="btn ghost" data-act="back" type="button">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAUSE ==================== -->
+  <div class="screen" id="scr-pause">
+    <div class="panel">
+      <button class="panel-close" data-act="resume" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+      <div class="kicker"><i></i> Paused</div>
+      <h2 id="pauseForm">Paramecium</h2>
+      <p class="sub" id="pauseSub">Level 1 · 0 m · Sunlit Shallows</p>
+      <div class="result-row">
+        <div class="result-stat"><span>EXP</span><b id="pauseXp">0 / 20</b><em id="pauseNext">Next: Level 2</em></div>
+        <div class="result-stat"><span>Depth</span><b id="pauseDepth">0 m</b><em id="pauseZone">Sunlit Shallows</em></div>
+        <div class="result-stat"><span>Mass</span><b id="pauseDeaths">1.0</b><em id="pausePerks">Stage 1</em></div>
+      </div>
+      <div class="panel-actions">
+        <button class="btn" data-act="resume" type="button">RESUME</button>
+        <button class="btn ghost" data-act="restart" type="button">NEW RUN</button>
+        <button class="btn ghost" data-act="sound" type="button" id="pauseSoundBtn">SOUND ON</button>
+        <button class="btn ghost" data-act="fullscreen" type="button">FULL SCREEN</button>
+        <button class="btn ghost" data-act="menu" type="button">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GAME OVER ==================== -->
+  <div class="screen" id="scr-gameover">
+    <div class="panel">
+      <div class="kicker"><i></i> The loop closes</div>
+      <h2>THE OCEAN<br>REMEMBERS.</h2>
+      <p class="sub">Your body is gone. The same ocean will grow a new first cell.</p>
+      <div class="result-row">
+        <div class="result-stat"><span>Final form</span><b id="goForm">Paramecium</b><em id="goLevel">Level 1</em></div>
+        <div class="result-stat"><span>Deepest</span><b id="goDepth">0 m</b><em id="goZone">Sunlit Shallows</em></div>
+        <div class="result-stat"><span>Best ever</span><b id="goBest">Level 1</b><em id="goBestName">Paramecium</em></div>
+        <div class="result-stat"><span>Prey eaten</span><b id="goPerks">0</b><em id="goPerksList">none</em></div>
+      </div>
+      <div class="death-pips" id="goPips"></div>
+      <div class="panel-actions">
+        <button class="btn" data-act="restart" type="button">BEGIN AGAIN</button>
+        <button class="btn ghost" data-act="menu" type="button">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- evolution reveal -->
+  <div id="evolveReveal">
+    <div class="reveal-card">
+      <div class="ev-kicker">Evolution</div>
+      <div class="reveal-art"><canvas id="revealAvatar" width="224" height="224"></canvas></div>
+      <h3 id="revealName">Paramecium</h3>
+      <div class="ev-lv" id="revealLv">Level 1</div>
+      <div class="ev-trait" id="revealTrait"><b>New body.</b> Something shifts in the water.</div>
+    </div>
+  </div>
+
+  <div id="zoneBanner"><b>Tiny Pond</b><span>Depth 0 m</span></div>
+  <div id="toast"></div>
+</div>
+
+<div id="rotate">
+  <div class="rotate-inner">
+    <div class="phone"></div>
+    <h2>BEST PLAYED<br>SIDEWAYS</h2>
+    <p>Life Loop is a wide ocean. Rotate your device for the full view — or play right here in this window.</p>
+    <button class="r-btn" data-act="dismiss-rotate" type="button">PLAY IN THIS WINDOW</button>
+    <div class="r-note">Your game pauses while this screen is up.</div>
+  </div>
+</div>
+
+<noscript><div style="position:fixed;inset:0;background:#031318;color:#fff;display:grid;place-items:center;font-family:sans-serif;text-align:center;padding:30px">Life Loop needs JavaScript. Please enable it and reload.</div></noscript>
+<script>
+/* GAME SCRIPT INJECTED BELOW */
+</script>
+</body>
+</html>

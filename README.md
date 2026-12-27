@@ -477,19 +477,24 @@ Beat the clock by threading traffic, chaining near misses and burning nitro.
 Serve the folder with any static server and open it in a browser; see
 [`car-game/README.md`](car-game/README.md) for controls and how the engine works.
 
-[`life-loop/`](life-loop/) contains **Life Loop**, a dependency-free evolution
-game in two self-contained HTML files. [`index.html`](life-loop/index.html) is
-**Endless Evolution**: a paramecium in an unbounded, procedurally streamed ocean,
-with health/energy/EXP bars, a Split decoy, an Evolve button and forms generated
-without a level cap — from microbe to fish to human to something past all of
-those. Dying drops one form and leaves a permanent memory perk; three deaths end
-the run. [`odyssey.html`](life-loop/odyssey.html) preserves the original 14-form,
-5-world story with bosses, an evolution tree and an ending. Both are drawn
-entirely with canvas shapes, scale as a 16:9 stage with a follow camera, and ship
-with a touch joystick, safe-area-aware controls and landscape/portrait handling.
-Open [`life-loop/index.html`](life-loop/index.html) or see
-[`life-loop/README.md`](life-loop/README.md) for controls, zones, evolution rules
-and the debug API.
+[`life-loop/`](life-loop/) contains **Life Loop**, an evolution game in two
+self-contained HTML files. [`index.html`](life-loop/index.html) is
+**Endless Evolution**: a real-3D hybrid evolution/survival game. Start as a
+microscopic cell, hold to eat smaller organisms, grow through mass and size, and
+evolve across six stages from water to land while the ecosystem runs its own
+predator/prey food chain. Three.js renders the creatures, food, land terrain,
+trees, shadows, particles and day/night lighting; gameplay stays in 2D side-view.
+At level 11 lungs unlock, the air meter appears, and you can walk out of the
+lagoon into forests, grasslands, mountains and caverns. One life ends in a
+cinematic death and a fresh microscopic rebirth. If WebGL is unavailable the
+painted-canvas renderer keeps the game playable.
+[`odyssey.html`](life-loop/odyssey.html) preserves the original 14-form, 5-world
+story with bosses, an evolution tree and an ending. Both scale as a 16:9 stage
+with a follow camera and ship with touch joystick/EAT/Split/Evolve controls,
+safe-area-aware layout and landscape/portrait handling. Open
+[`life-loop/index.html`](life-loop/index.html) or see
+[`life-loop/README.md`](life-loop/README.md) for controls, stages, biomes,
+evolution rules, the source build and the debug API.
 
 ## Contributing
 
