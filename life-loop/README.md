@@ -10,9 +10,11 @@ machine that breaks the loop. Death is not the end — it drops you back one for
 leaves a **memory** that makes the next life a little easier.
 
 The whole game presents as a **16:9 landscape stage** (1280×720 design space). It
-scales to fill any screen without stretching, letterboxes on portrait screens and
-shows a "Turn your phone sideways" pause card. On phones it is built around a
-left thumb-stick and a right ability button, both clear of notches and edges.
+scales to fill any screen without stretching, and letterboxes on portrait screens.
+Portrait shows a **"Best played sideways"** card with a one-tap *Play in this window*
+option, so narrow desktop panes and embedded previews are never stuck. On phones it
+is built around a left thumb-stick and a right ability button, both clear of notches
+and edges.
 
 ## Play
 

@@ -486,6 +486,12 @@ body.touch #pauseBtn{width:52px;height:52px}
 #rotate h2{font-family:"Arial Black",sans-serif;font-size:34px;line-height:1.05;letter-spacing:-.02em}
 #rotate p{font-size:15px;color:#a9cfc8;line-height:1.5;margin-top:10px;font-weight:600}
 #rotate .r-note{font-size:12px;color:#6f938d;margin-top:16px}
+#rotate .r-btn{
+  margin-top:18px;font:900 13px/1 "Trebuchet MS",Verdana,sans-serif;letter-spacing:.08em;
+  color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:999px;
+  padding:12px 20px;cursor:pointer;box-shadow:0 4px 0 var(--ink);
+}
+#rotate .r-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 
 
 /* larger UI text when the 16:9 stage is scaled way down on phones */
@@ -804,9 +810,10 @@ body.compact .rule span{font-size:11.5px}
 <div id="rotate">
   <div class="rotate-inner">
     <div class="phone"></div>
-    <h2>TURN YOUR<br>PHONE SIDEWAYS</h2>
-    <p>Life Loop plays in landscape. Rotate your device to return to the pond.</p>
-    <div class="r-note">Your game is paused. Nothing will move.</div>
+    <h2>BEST PLAYED<br>SIDEWAYS</h2>
+    <p>Life Loop is a wide world. Rotate your device for the full view — or play right here in this window.</p>
+    <button class="r-btn" data-act="dismiss-rotate" type="button">PLAY IN THIS WINDOW</button>
+    <div class="r-note">Your game pauses while this screen is up.</div>
   </div>
 </div>
 
@@ -3213,6 +3220,7 @@ let stageScale = 1;
 let renderScale = 1;
 let isPortrait = false;
 let rotateAutoResume = false;
+let rotateDismissed = false;
 let treeFrom = "start";
 let detailIndex = 0;
 let last = 0;
@@ -3490,7 +3498,8 @@ function layout() {
   ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
   document.body.classList.toggle("compact", stageScale < 0.72);
   isPortrait = vh > vw * 1.02;
-  const wantRotate = isPortrait && (isTouchDevice || vw < 820);
+  if (!isPortrait) rotateDismissed = false;
+  const wantRotate = isPortrait && !rotateDismissed;
   DOM.rotate.classList.toggle("on", wantRotate);
   if (wantRotate) {
     if (curScreen === "game" && !paused) {
@@ -6754,7 +6763,10 @@ function bindKeyboard() {
     if (code === "KeyM") { Sound.setSound(!Sound.soundOn); Sound.play("ui"); }
     if (code === "KeyF") toggleFullscreen();
     if (code === "Enter") {
-      if (curScreen === "start" || curScreen === "gameover" || curScreen === "victory") startGame();
+      if (DOM.rotate.classList.contains("on")) {
+        rotateDismissed = true; layout();
+      }
+      else if (curScreen === "start" || curScreen === "gameover" || curScreen === "victory") startGame();
       else if (curScreen === "pause") resumeGame();
       else if (curScreen === "howto" || curScreen === "tree") startGame();
     }
@@ -6867,6 +6879,11 @@ function bindUi() {
     else if (act === "resume") { resumeGame(); }
     else if (act === "restart") { startGame(); }
     else if (act === "menu") { quitToMenu(); }
+    else if (act === "dismiss-rotate") {
+      rotateDismissed = true;
+      layout();
+      toast("Playing in portrait. Landscape is the roomier view.", "info");
+    }
   });
 
   DOM.pauseBtn.addEventListener("click", () => { Sound.ensure(); pauseGame(); });
