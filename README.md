@@ -477,6 +477,16 @@ Beat the clock by threading traffic, chaining near misses and burning nitro.
 Serve the folder with any static server and open it in a browser; see
 [`car-game/README.md`](car-game/README.md) for controls and how the engine works.
 
+[`life-loop/`](life-loop/) contains **Life Loop**, a 14-form evolution odyssey in
+a single self-contained HTML file. Start as a bacterium, eat and evolve through
+pond, river, jungle, forest and village, fight a boss in each world and build a
+machine to escape the cycle. Death drops you back one form and leaves a permanent
+memory perk; three deaths end the run. It is drawn entirely with canvas shapes,
+scales as a 16:9 landscape stage with a follow camera, and has a touch joystick,
+safe-area-aware controls and a fullscreen/landscape mode. Open
+[`life-loop/index.html`](life-loop/index.html) or see
+[`life-loop/README.md`](life-loop/README.md) for controls, forms and the debug API.
+
 ## Contributing
 
 Contributions are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and the authoring standard
