@@ -60,11 +60,10 @@ jobs:
           grep -E '^(e: |error:|FAILURE|Could not|Execution failed|AAPT:)' build.log | head -9 | \
             while IFS= read -r l; do echo "::error::${l:0:600}"; done || true
           {
-            grep -nE '^(e: |FAILURE|error:|Could not|Execution failed|AAPT:)' build.log || true
-            echo '--- WHAT WENT WRONG ---'
-            awk '/\* What went wrong/{f=1} f{print} f&&/\* Try:/{exit}' build.log || true
-            echo '--- LAST 30 LINES ---'
-            tail -n 30 build.log || true
+            echo '--- COMPILER / BUILD ERRORS ---'
+            grep -E '^e: |^error:|AAPT:|FAILURE:' build.log | grep -v 'incompatible version of Kotlin' | head -25 || true
+            echo '--- WHAT WENT WRONG (no stack) ---'
+            awk '/\* What went wrong/{f=1} f{print} f&&/\* Try:/{exit}' build.log | grep -vE '^[[:space:]]+at ' | head -15 || true
           } | sed 's/%/%25/g' > failure-excerpt.txt
           true
 
