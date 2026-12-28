@@ -41,6 +41,11 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // play-services-ads 25.6.0 ships Kotlin 2.4 metadata while AGP 9.1's
+        // built-in Kotlin compiler reads up to 2.2. The AdMob APIs used here
+        // (AdView / MobileAds) are stable, so skipping the metadata check is
+        // safe. (Alternative: downgrade play-services-ads below.)
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
     }
 }
 
