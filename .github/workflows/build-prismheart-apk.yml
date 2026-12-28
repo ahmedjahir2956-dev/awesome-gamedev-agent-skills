@@ -40,7 +40,26 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
+
+      - name: Report build failure
+        if: failure()
+        run: |
+          {
+            echo '## Gradle failure excerpt'
+            echo '```'
+            grep -nE '^(e: |FAILURE|\* What went wrong|Could not|Execution failed|AAPT:|error:)' build.log | head -60 || true
+            echo '```'
+            echo '### Last 80 log lines'
+            echo '```'
+            tail -n 80 build.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^(e: |error:|FAILURE|Could not|Execution failed|AAPT:)' build.log | head -9 | \
+            while IFS= read -r l; do echo "::error::${l:0:600}"; done || true
+          true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
