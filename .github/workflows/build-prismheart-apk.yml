@@ -17,7 +17,7 @@ on:
       - ".github/workflows/build-prismheart-apk.yml"
 
 permissions:
-  contents: read
+  contents: write # also commit the built APK back to the branch (built-apk/)
 
 jobs:
   build:
@@ -95,3 +95,20 @@ jobs:
           name: prismheart-debug-apk
           path: prismheart-android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      # Artifact downloads are not reachable from every environment, so also
+      # commit the APK to built-apk/ on the same branch (a GITHUB_TOKEN push
+      # does not re-trigger workflows, and built-apk/ is outside the path
+      # filter anyway — no build loop).
+      - name: Commit APK back to branch
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/built-apk"
+          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/built-apk/PRISMHEART-debug.apk"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$GITHUB_REF_NAME"
+          git rebase "origin/$GITHUB_REF_NAME" || git rebase --abort
+          git add built-apk/PRISMHEART-debug.apk
+          git commit -m "Built PRISMHEART debug APK (GitHub Actions run $GITHUB_RUN_ID) [skip ci]" || echo "nothing to commit"
+          git push origin "HEAD:$GITHUB_REF_NAME"
