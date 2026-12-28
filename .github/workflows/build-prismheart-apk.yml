@@ -1,0 +1,50 @@
+name: Build PRISMHEART APK
+
+# Builds the Android project in prismheart-android/ on GitHub's runners
+# (they have JDK + Android SDK + access to Google Maven, which is where
+# the AdMob SDK comes from). Download the result from the run's
+# "Artifacts" section: prismheart-debug-apk.
+#
+# Manual runs: this workflow must be merged to the default branch before
+# "workflow_dispatch" appears in the Actions tab; pushes to any branch
+# that touch prismheart-android/** build automatically.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "prismheart-android/**"
+      - ".github/workflows/build-prismheart-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prismheart-android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages (platform 35)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: prismheart-debug-apk
+          path: prismheart-android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
