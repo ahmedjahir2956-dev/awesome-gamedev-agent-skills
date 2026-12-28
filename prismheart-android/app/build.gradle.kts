@@ -9,7 +9,7 @@ plugins {
 //  For production: replace with YOUR AdMob App ID  ( ca-app-pub-XXXX~YYYY )
 //  and set TEST_MODE = false in AdConfig.kt.  See ADMOB-SETUP.md.
 // ============================================================================
-val admobAppId = "ca-app-pub-3940256099942544~3347511713" // TEST App ID
+val admobAppId = "ca-app-pub-3628089782437313~8857546953" // PRODUCTION App ID (owner-provided)
 
 android {
     namespace = "com.prismheart.waterpipe"
@@ -20,8 +20,8 @@ android {
         applicationId = "com.prismheart.waterpipe"   // TODO: your package name
         minSdk = 29                                  // Android 10+
         targetSdk = 35
-        versionCode = 1                              // bump for every upload
-        versionName = "1.0"                          // user-visible version
+        versionCode = 2                              // bump for every upload
+        versionName = "1.1"                          // user-visible version
 
         manifestPlaceholders["ADMOB_APP_ID"] = admobAppId
     }

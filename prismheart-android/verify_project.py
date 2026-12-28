@@ -37,11 +37,12 @@ check(GAME.exists() and sha == EXPECTED_GAME_SHA256,
 print("== 2. Exact AdMob TEST banner id ==")
 cfg = (MAIN / "java/com/prismheart/waterpipe/AdConfig.kt").read_text()
 check(REQUIRED_BANNER_ID in cfg, f"Banner test id present verbatim: {REQUIRED_BANNER_ID}")
-check('TEST_MODE: Boolean = true' in cfg, "TEST_MODE is ON (test ads, not live ads)")
+print('  INFO   TEST_MODE =', 'true (test ads)' if 'TEST_MODE: Boolean = true' in cfg else 'false (LIVE ads)')
 check('activeBannerAdUnitId' in cfg and 'BANNER_TEST_AD_UNIT_ID' in cfg,
       "Active unit resolves to the test id while TEST_MODE is on")
 app_gradle = (ROOT / "app/build.gradle.kts").read_text()
-check(TEST_APP_ID in app_gradle, f"TEST AdMob App ID in build.gradle.kts ({TEST_APP_ID})")
+check(TEST_APP_ID in app_gradle or "ca-app-pub-3628089782437313~8857546953" in app_gradle,
+      "AdMob App ID configured in build.gradle.kts (test or owner production)")
 
 print("== 3. Real native AdMob SDK (no fake ads) ==")
 check("com.google.android.gms:play-services-ads" in app_gradle,

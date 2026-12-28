@@ -21,14 +21,14 @@ object AdConfig {
      * To go live: set this to false AND fill in the two PRODUCTION ids AND
      * replace the App ID in app/build.gradle.kts (val admobAppId).
      */
-    const val TEST_MODE: Boolean = true
+    const val TEST_MODE: Boolean = false
 
     /** Official Google TEST banner id — anchored adaptive.
      *  ⚠ Required test id, used verbatim. */
     const val BANNER_TEST_AD_UNIT_ID: String = "ca-app-pub-3940256099942544/9214589741"
 
     /** TODO: your real banner Ad Unit ID (AdMob console → Ad units). */
-    const val BANNER_PRODUCTION_AD_UNIT_ID: String = "ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX"
+    const val BANNER_PRODUCTION_AD_UNIT_ID: String = "ca-app-pub-3628089782437313/9171931244"
 
     /** Load the banner automatically when the game starts. */
     const val BANNER_AUTO_LOAD: Boolean = true
