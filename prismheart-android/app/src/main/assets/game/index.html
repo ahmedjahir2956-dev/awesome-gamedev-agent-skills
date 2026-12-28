@@ -255,9 +255,9 @@ function initAudio(){
   if(AC){ if(AC.state==='suspended')AC.resume(); return; }
   const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
   AC=new C(); master=AC.createGain(); master.gain.value=muted?0:.7; master.connect(AC.destination);
-  const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=520; const pad=AC.createGain(); pad.gain.value=.09; lp.connect(pad); pad.connect(master);
-  [55,82.4,110.3,164.6,220.9].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();
-    o.type=i<2?'sawtooth':'triangle';o.frequency.value=f;g.gain.value=.25;l.frequency.value=.04+i*.027;lg.gain.value=.2;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(lp);o.start();l.start();});
+  /* Background drone ("helicopter" hum: 55Hz/82Hz sawtooth pad) removed at
+     the app owner's request, 2026-12-28. Short sound effects (turn, chime,
+     win, fail) via tone()/sfx are unchanged. */
 }
 function tone(f,dur=.2,type='sine',vol=.2,delay=0,slide=0){
   if(!AC||muted) return; const t=AC.currentTime+delay, o=AC.createOscillator(), g=AC.createGain();

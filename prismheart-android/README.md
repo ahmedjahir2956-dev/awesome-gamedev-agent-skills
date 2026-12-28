@@ -38,7 +38,7 @@ removal restores the layout).
 | `…/MainActivity.kt` | WebView (offline local game, DOM storage for saves, WebAudio), immersive fullscreen, Android Back → game's Escape/pause |
 | `app/src/main/AndroidManifest.xml` | AdMob App ID meta-data, portrait, no app permissions (SDK merges its own) |
 | `app/build.gradle.kts` | App ID / package / versions + the AdMob **App ID** value |
-| `app/src/main/assets/game/index.html` | **Your game, byte-identical** |
+| `app/src/main/assets/game/index.html` | **Your game** — identical to your upload except ONE owner-requested change (28 Dec 2026): the background sawtooth drone ("helicopter" hum) in `initAudio()` was removed; all gameplay and short sound effects unchanged |
 | `verify_project.py` | Static checks (game checksum, exact IDs, SDK wiring, XML, JS syntax) |
 
 Currently configured ads (safe for development):

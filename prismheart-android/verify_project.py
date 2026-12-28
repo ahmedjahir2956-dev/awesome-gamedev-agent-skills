@@ -20,7 +20,7 @@ import hashlib, pathlib, re, subprocess, sys, xml.dom.minidom
 ROOT = pathlib.Path(__file__).resolve().parent
 MAIN = ROOT / "app/src/main"
 GAME = MAIN / "assets/game/index.html"
-EXPECTED_GAME_SHA256 = "1bf300f587e18fb26acdcaefca173de5786a6cfe3692f0847353f046bb006aa1"  # uploaded WATER-PIPE-GAME (1).html
+EXPECTED_GAME_SHA256 = "f1ee9f1e33df0fbb2321850d36d464886e234ed3778dac8b97a7693640750728"  # uploaded original was 1bf300f5...; changed ONLY by owner-requested drone removal (see README)
 REQUIRED_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
 TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
 
