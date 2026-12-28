@@ -59,7 +59,36 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           grep -E '^(e: |error:|FAILURE|Could not|Execution failed|AAPT:)' build.log | head -9 | \
             while IFS= read -r l; do echo "::error::${l:0:600}"; done || true
+          {
+            grep -nE '^(e: |FAILURE|error:|Could not|Execution failed|AAPT:)' build.log || true
+            echo '--- WHAT WENT WRONG ---'
+            awk '/\* What went wrong/{f=1} f{print} f&&/\* Try:/{exit}' build.log || true
+            echo '--- LAST 30 LINES ---'
+            tail -n 30 build.log || true
+          } | sed 's/%/%25/g' > failure-excerpt.txt
           true
+
+      # Annotations are capped at 10 per step, so emit the excerpt in slices.
+      - name: Failure excerpt 1-9
+        if: failure()
+        run: sed -n '1,9p' failure-excerpt.txt | while IFS= read -r l; do echo "::error::${l:0:500}"; done; true
+      - name: Failure excerpt 10-18
+        if: failure()
+        run: sed -n '10,18p' failure-excerpt.txt | while IFS= read -r l; do echo "::error::${l:0:500}"; done; true
+      - name: Failure excerpt 19-27
+        if: failure()
+        run: sed -n '19,27p' failure-excerpt.txt | while IFS= read -r l; do echo "::error::${l:0:500}"; done; true
+      - name: Failure excerpt 28-40
+        if: failure()
+        run: sed -n '28,40p' failure-excerpt.txt | while IFS= read -r l; do echo "::error::${l:0:500}"; done; true
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-build-log
+          path: prismheart-android/build.log
+          if-no-files-found: ignore
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
