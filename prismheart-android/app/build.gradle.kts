@@ -1,0 +1,50 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+// ============================================================================
+//  ADMOB APP ID  --  the single place the *App ID* is set for the build.
+//  TEST value (Google's official sample App ID) is active right now.
+//  For production: replace with YOUR AdMob App ID  ( ca-app-pub-XXXX~YYYY )
+//  and set TEST_MODE = false in AdConfig.kt.  See ADMOB-SETUP.md.
+// ============================================================================
+val admobAppId = "ca-app-pub-3940256099942544~3347511713" // TEST App ID
+
+android {
+    namespace = "com.prismheart.waterpipe"
+    compileSdk = 35
+
+    defaultConfig {
+        // ---- App identity: CHANGE THESE to your own before publishing ----
+        applicationId = "com.prismheart.waterpipe"   // TODO: your package name
+        minSdk = 29                                  // Android 10+
+        targetSdk = 35
+        versionCode = 1                              // bump for every upload
+        versionName = "1.0"                          // user-visible version
+
+        manifestPlaceholders["ADMOB_APP_ID"] = admobAppId
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+dependencies {
+    // Official Google Mobile Ads SDK (native AdMob). This is the ONLY ad SDK.
+    implementation("com.google.android.gms:play-services-ads:25.6.0")
+}

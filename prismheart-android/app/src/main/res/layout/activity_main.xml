@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Root layout:
+       - The game WebView fills the whole screen.
+       - The native AdMob banner is a sibling ON TOP (never inside the
+         WebView). BannerAdController positions it according to
+         AdConfig.BANNER_POSITION and asks the game (via injected JS) to
+         reserve matching space, so the banner never covers gameplay. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#3F9BE8"
+    android:fitsSystemWindows="false">
+
+    <WebView
+        android:id="@+id/gameWebView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Native AdMob banner container. Starts hidden; shown only after a
+         real ad has loaded, so no empty box ever flashes over the game. -->
+    <FrameLayout
+        android:id="@+id/adContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:visibility="gone" />
+</FrameLayout>

@@ -1,0 +1,155 @@
+package com.prismheart.waterpipe
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.os.Build
+import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+
+/**
+ * MainActivity — your untouched HTML game inside a native WebView,
+ * plus the native AdMob banner managed by BannerAdController.
+ *
+ * The game file (assets/game/index.html) is byte-for-byte your original
+ * file. Nothing in it was edited, rebuilt or replaced.
+ */
+class MainActivity : Activity() {
+
+    private lateinit var webView: WebView
+    private lateinit var banner: BannerAdController
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        applyImmersiveFullscreen()
+
+        webView = findViewById(R.id.gameWebView)
+        val adContainer = findViewById<FrameLayout>(R.id.adContainer)
+
+        // JS ↔ native bridge (used ONLY to measure the game's bottom bar so
+        // the native banner can sit exactly above it — see reference image).
+        webView.addJavascriptInterface(GameBarBridge(), "PrismHeartNative")
+
+        webView.settings.apply {
+            javaScriptEnabled = true          // the game is JavaScript
+            domStorageEnabled = true          // game saves best score / progress in localStorage
+            allowFileAccess = true            // load local assets offline
+            allowContentAccess = false
+            mediaPlaybackRequiresUserGesture = false // game WebAudio
+            loadWithOverviewMode = true
+            useWideViewPort = false           // game handles its own responsive layout
+            builtInZoomControls = false       // no pinch-zoom fighting touch controls
+            displayZoomControls = false
+            setSupportZoom(false)
+        }
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(message: android.webkit.ConsoleMessage?): Boolean {
+                Log.d("PrismHeartGame", message?.message() ?: "")
+                return true
+            }
+        }
+        webView.webViewClient = object : WebViewClient() {
+            // Keep the game self-contained: only local asset pages may load
+            // inside the WebView; anything else is blocked (no surprise
+            // navigations away from the game).
+            override fun shouldOverrideUrlLoading(
+                view: WebView?, request: WebResourceRequest?
+            ): Boolean {
+                val url = request?.url?.toString().orEmpty()
+                return !(url.startsWith("file:///android_asset/") || url == "about:blank")
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                banner.onGamePageReady() // inject ad spacer if needed
+            }
+        }
+
+        banner = BannerAdController(this, webView, adContainer)
+        webView.loadUrl("file:///android_asset/game/index.html") // offline, local
+        banner.start()
+    }
+
+    /** Fullscreen immersive play: hide status + navigation bars (sticky). */
+    private fun applyImmersiveFullscreen() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
+            window.insetsController?.apply {
+                hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                systemBarsBehavior =
+                    WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility =
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyImmersiveFullscreen()
+    }
+
+    /**
+     * Android Back = the game's Escape key:
+     *  - during play → opens the pause menu (the game maps Escape → pause)
+     *  - on pause/how-to → the game itself handles Escape (resume / go back)
+     *  - on the title screen → exits the app
+     */
+    override fun onBackPressed() {
+        webView.evaluateJavascript(
+            "(function(){var s=document.querySelector('.screen.on');return s?s.id:'';})()"
+        ) { screenId ->
+            if (screenId == "\"title\"" || screenId == "null") {
+                @Suppress("DEPRECATION") super.onBackPressed()
+            } else {
+                webView.evaluateJavascript(
+                    "window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));",
+                    null
+                )
+            }
+        }
+    }
+
+    override fun onPause() {
+        webView.onPause()
+        banner.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        webView.onResume()
+        banner.onResume()
+    }
+
+    override fun onDestroy() {
+        banner.onDestroy()
+        webView.destroy()
+        super.onDestroy()
+    }
+
+    /** Bridge target for the injected ResizeObserver in the game page. */
+    inner class GameBarBridge {
+        @JavascriptInterface
+        fun onGameBarContentHeight(cssHeight: Int) {
+            if (::banner.isInitialized) banner.onGameBarContentHeight(cssHeight)
+        }
+    }
+}

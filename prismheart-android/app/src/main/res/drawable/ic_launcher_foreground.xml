@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder launcher art: a water drop over pipes. Replace with your
+     own artwork any time (keep the same file names, or drop PNG mipmaps). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#2C4A73"
+        android:pathData="M14,78 L94,78 L94,92 L14,92 Z M20,84 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M84,84 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,12 C54,12 30,44 30,60 a24,22 0 1,0 48,0 C78,44 54,12 54,12 Z" />
+    <path android:fillColor="#4FC3F7"
+        android:pathData="M54,24 C54,24 38,48 38,59 a16,15 0 1,0 32,0 C70,48 54,24 54,24 Z" />
+</vector>
