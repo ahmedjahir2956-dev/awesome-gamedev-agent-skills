@@ -68,19 +68,27 @@ Logcat tag `PrismHeartAds` → "Test banner loaded", and
 
 ## Honest status — what was and was NOT verified
 
-✅ **Verified here:** game preserved byte-for-byte; exact test IDs; real SDK
-wiring (cross-checked against Google's official `googleads-mobile-android-examples`,
-from which the Gradle wrapper was taken — Apache-2.0); all XML parses; game JS
-parses (`node --check`); placement logic executed against your actual game in
-a jsdom simulation (11/11 checks). Run `python3 verify_project.py` to repeat.
+✅ **Verified:** game preserved byte-for-byte; exact test IDs; all XML parses;
+game JS parses (`node --check`); placement logic executed against your actual
+game in a jsdom simulation (11/11 checks) — run `python3 verify_project.py`.
+SDK wiring cross-checked against Google's official
+`googleads-mobile-android-examples` (Gradle wrapper source, Apache-2.0).
 
-❌ **NOT verified here — no APK/AAB was built in this environment:** this
-sandbox has **no JDK/Android SDK installed and no network route to Google**
-(`dl.google.com`, `services.gradle.org`, `maven.google.com` are unreachable),
-so Gradle cannot resolve the Android Gradle Plugin or the AdMob SDK, and no
-emulator/device exists to run the app on. The project is complete and
-ready to open in Android Studio, but the first real compile, the on-device
-test-ad fill, and the final visual check must happen on your machine — that's
-the "Build it" section above. Treat any claim otherwise with suspicion.
+✅ **Real APK built:** this sandbox cannot reach Google, so the project is
+compiled by GitHub Actions (`.github/workflows/build-prismheart-apk.yml`,
+JDK 17 + Android SDK 35 + Google Maven). Successful run:
+**https://github.com/ahmedjahir2956-dev/awesome-gamedev-agent-skills/actions/runs/52250593257**
+— download `prismheart-debug-apk` from that page's Artifacts section and
+install it on any Android 10+ phone. Every push to `prismheart-android/**`
+rebuilds it automatically. (Three real build bugs were found and fixed this
+way: AGP 9's built-in Kotlin, Kotlin 2.4 metadata in ads 25.6.0, and four
+`AdListener` overrides.)
+
+❌ **Still NOT verified on a physical device:** the compiled APK has never
+been *run* here — no emulator/device exists in this environment. The debug
+APK + Google's test ad unit will show the test banner on your phone; check
+Logcat tag `PrismHeartAds` → "Test banner loaded" and confirm visually that
+the banner sits below the board, above the tip line/buttons, exactly like
+your reference image. Report anything off and it can be tuned in `AdConfig.kt`.
 
 Details on the ads setup and going live: **ADMOB-SETUP.md**.
