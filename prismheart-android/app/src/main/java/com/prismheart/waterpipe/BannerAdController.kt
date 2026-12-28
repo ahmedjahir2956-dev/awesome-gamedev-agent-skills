@@ -126,10 +126,10 @@ class BannerAdController(
                 scheduleRetry()
             }
 
-            override fun onAdClicked() = Log.d(TAG, "Banner clicked.")
-            override fun onAdImpression() = Log.d(TAG, "Banner impression recorded.")
-            override fun onAdOpened() = Log.d(TAG, "Banner opened overlay.")
-            override fun onAdClosed() = Log.d(TAG, "Banner overlay closed.")
+            override fun onAdClicked() { Log.d(TAG, "Banner clicked.") }
+            override fun onAdImpression() { Log.d(TAG, "Banner impression recorded.") }
+            override fun onAdOpened() { Log.d(TAG, "Banner opened overlay.") }
+            override fun onAdClosed() { Log.d(TAG, "Banner overlay closed.") }
         }
 
         adView?.destroy()
