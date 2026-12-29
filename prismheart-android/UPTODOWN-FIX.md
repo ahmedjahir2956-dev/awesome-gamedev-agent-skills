@@ -50,9 +50,11 @@ offline (ads need internet).
 > with no move limit, 9 **PRISMHEART Badges** to earn, and a **Perfect Fill**
 > result card to share your best fills.
 >
-> Switch the mood with 4 **Themes**, chase **Weekly Quests**, test yourself
-> in **Rush Mode** (finish within par — or the water stops), and travel the
-> journey packs from Pump House to the Great Reservoir.
+> Switch the mood with 4 **Themes**, chase **Weekly Quests**, race the
+> 90-second **Time Trial**, earn **Booster tokens** (+5 Moves, Free Hint)
+> with 3-star wins, test yourself in **Rush Mode** (finish within par — or
+> the water stops), and travel the journey packs from Pump House to the
+> Great Reservoir. Bubbles rise while you play, and every win bursts confetti.
 >
 > PRISMHEART is a calm, think-first puzzle for short sessions. It contains
 > one small banner advertisement below the game board.
