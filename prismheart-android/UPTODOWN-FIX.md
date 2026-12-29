@@ -1,4 +1,4 @@
-# WATER FILL — Uptodown resubmission pack
+# PRISMHEART — Uptodown resubmission pack
 
 Facts used below (from the actual game — nothing invented):
 HTML5 pipe puzzle wrapped in Android Studio (WebView + AdMob), package
@@ -19,7 +19,7 @@ offline (ads need internet).
 
 **Full description:**
 
-> **WATER FILL is a pipe puzzle with a twist: colour mixing.**
+> **PRISMHEART is a pipe puzzle with a twist: colour mixing.**
 >
 > Water flows from the round pumps through the pipes. Tap a tile to turn it
 > and guide the water into the tanks — but every tank accepts **one exact
@@ -45,16 +45,19 @@ offline (ads need internet).
 > - Simple touch controls, sound effects with a mute button
 > - Progress is saved on your device; the game plays offline
 >
-> WATER FILL is a calm, think-first puzzle for short sessions. It contains
-> one small banner advertisement at the bottom of the game screen.
+> New in PRISMHEART: a **Daily Challenge** (one puzzle a day — keep your
+> streak alive), **Level Select** to replay any unlocked level, **Zen Mode**
+> with no move limit, 9 **PRISMHEART Badges** to earn, and a **Perfect Fill**
+> result card to share your best fills.
+>
+> PRISMHEART is a calm, think-first puzzle for short sessions. It contains
+> one small banner advertisement below the game board.
 
 (Category suggestion: Games → Puzzle. Tags: pipe puzzle, water, logic,
 colour mixing, offline, brain teaser.)
 
-⚠️ **One mismatch to fix before submitting:** the title screen *inside*
-the game still says "PRISMHEART", while the store name is "WATER FILL".
-Store reviewers notice this. Either rename the in-game title to WATER FILL
-(recommended) or list the app as PRISMHEART.
+✅ **Name is consistent everywhere:** PRISMHEART on the store listing,
+the launcher, and the in-game title screen.
 
 ---
 

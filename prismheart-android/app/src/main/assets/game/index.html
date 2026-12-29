@@ -614,6 +614,139 @@ function frame(now){
 window.__ph={get S(){return S;},get mode(){return mode;},generate,flow,solved,levelDef,rot,turn,center,jump(i){run.level=i;startLevel();}};
 layout(); toTitle(); requestAnimationFrame(frame); $('#boot').remove();
 
+
+</script>
+<script>
+/* =====================================================================
+   PRISMHEART PLUS — owner-requested extra features (added 2026-12-28).
+   This is a SEPARATE add-on script: the original game code above is not
+   modified. Features: Daily Challenge, Level Select, Zen Mode,
+   Badges (achievements), Perfect Fill share card.
+   ===================================================================== */
+(function(){
+'use strict';
+const $$=s=>document.querySelector(s);
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const ydayKey=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+const seeded=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const fmtT=t=>{t|=0;return (t/60|0)+':'+String(t%60).padStart(2,'0');};
+
+const PH={dailyActive:false, snap:null, zen:!!(store.get('ph.zen')||false)};
+
+/* ---------- extra styles ---------- */
+const st=document.createElement('style');
+st.textContent='.ph-grid{display:grid;grid-template-columns:repeat(4,minmax(64px,84px));gap:10px;justify-content:center;max-width:420px}'
++'.ph-grid button{padding:12px 0}.ph-grid button:disabled{opacity:.35}'
++'.ph-badge{text-align:left;background:#ffffff14;border:1px solid #ffffff2e;border-radius:10px;padding:10px 14px;max-width:420px;width:92%}'
++'.ph-badge.locked{opacity:.45}.ph-card{background:#ffffff14;border:1px solid #ffd93d66;border-radius:12px;padding:12px 16px;max-width:420px;white-space:pre-line}';
+document.head.appendChild(st);
+
+/* ---------- extra screens ---------- */
+function mkScreen(id,title,inner){
+  const sec=document.createElement('section'); sec.id=id; sec.className='screen dim';
+  sec.innerHTML='<h2 class="gold">'+title+'</h2>'+inner+'<div class="menu"><button data-back>Back</button></div>';
+  sec.querySelector('[data-back]').onclick=()=>{audio();show('title');};
+  document.body.appendChild(sec); return sec;
+}
+const lvSec=mkScreen('levels','LEVELS','<div class="ph-grid" id="phLevels"></div><p class="how">Replay any level you have unlocked. Endless Depth opens after level 12.</p>');
+const bgSec=mkScreen('badges','PRISMHEART BADGES','<div id="phBadges" style="display:flex;flex-direction:column;gap:8px;align-items:center;width:100%"></div>');
+
+/* ---------- title menu buttons ---------- */
+const menu=$('#title .menu');
+function addBtn(id,label,fn){const b=document.createElement('button');b.id=id;b.textContent=label;b.onclick=()=>{audio();fn();};menu.appendChild(b);return b;}
+const bDaily=addBtn('bDaily','Daily Challenge',startDaily);
+const bLevels=addBtn('bLevels','Levels',()=>{renderLevels();show('levels');});
+const bBadges=addBtn('bBadges','Badges',()=>{renderBadges();show('badges');});
+const bZen=addBtn('bZen','Zen Mode: '+(PH.zen?'On':'Off'),()=>{PH.zen=!PH.zen;store.set('ph.zen',PH.zen);bZen.textContent='Zen Mode: '+(PH.zen?'On':'Off');});
+
+/* ---------- win screen: share card ---------- */
+const card=document.createElement('div'); card.id='phCard'; card.className='ph-card'; card.hidden=true;
+$('#win .menu').before(card);
+const bShare=document.createElement('button'); bShare.id='bShare'; bShare.textContent='Share Result';
+$('#win .menu').appendChild(bShare);
+bShare.onclick=async()=>{ const text=card.textContent;
+  try{ if(navigator.share){ await navigator.share({title:'PRISMHEART',text}); return; } }catch(e){}
+  try{ await navigator.clipboard.writeText(text); bShare.textContent='Copied!'; setTimeout(()=>bShare.textContent='Share Result',1600); }
+  catch(e){ window.prompt('Copy your result:',text); } };
+
+/* ---------- Daily Challenge ---------- */
+function dailyInfo(){ return store.get('ph.daily')||{lastDone:'',streak:0,best:0,done:{}}; }
+function refreshDailyBtn(){ const d=dailyInfo(); const done=d.lastDone===todayKey();
+  bDaily.textContent='Daily Challenge'+(done?' ✓':'')+(d.streak?' · 🔥 '+d.streak:''); }
+function startDaily(){
+  const key=todayKey();
+  PH.snap={level:run.level,score:run.score,streak:run.streak};
+  PH.dailyActive=true;
+  const real=Math.random; Math.random=seeded(hash('prismheart-'+key));
+  try{ run.level=8+(hash(key)%3); startLevel(); } finally{ Math.random=real; }
+  banner('DAILY CHALLENGE', key+' · same puzzle for everyone today');
+}
+function completeDaily(){
+  const key=todayKey(), d=dailyInfo();
+  if(d.lastDone!==key){ d.streak=(d.lastDone===ydayKey())?d.streak+1:1; d.best=Math.max(d.best||0,d.streak); d.lastDone=key; d.done[key]=true; store.set('ph.daily',d); }
+  if(PH.snap){ run.score=PH.snap.score; run.streak=PH.snap.streak;
+    run.level=PH.snap.level>0?PH.snap.level-1:PH.snap.level;   /* Next button continues your journey */
+    store.set('ph.run',{level:PH.snap.level,score:PH.snap.score,streak:PH.snap.streak}); }
+  PH.dailyActive=false; PH.snap=null; refreshDailyBtn();
+  $('#bNext').textContent='Continue Journey';
+}
+
+/* ---------- Level Select ---------- */
+function unlockIdx(){ const u=store.get('ph.unlock'); if(typeof u==='number')return u; const r=store.get('ph.run'); return r?Math.max(0,r.level||0):0; }
+function renderLevels(){
+  const u=unlockIdx(), g=$('#phLevels'); g.innerHTML='';
+  for(let i=0;i<LEVELS.length;i++){ const b=document.createElement('button');
+    b.textContent=(i+1)+'\n'+LEVELS[i].name; b.style.whiteSpace='pre-line';
+    b.disabled=i>u; b.onclick=()=>{audio();run.level=i;run.streak=0;startLevel();}; g.appendChild(b); }
+  const e=document.createElement('button'); e.textContent='∞\nEndless Depth'; e.style.whiteSpace='pre-line';
+  e.disabled=u<LEVELS.length; e.onclick=()=>{audio();run.level=LEVELS.length;startLevel();}; g.appendChild(e);
+}
+
+/* ---------- Badges ---------- */
+const BADGES=[
+ ['First Drop','Finish your first level',s=>s.wins>=1],
+ ['Flow Keeper','Finish 10 levels',s=>s.wins>=10],
+ ['Deep Worker','Finish 25 levels',s=>s.wins>=25],
+ ['Perfect Plumber','Get a 3-star finish (no hints, near par) 3 times',s=>s.perfect>=3],
+ ['Colour Mixer','Reach level 4, where colours start mixing',s=>s.maxLevel>=4],
+ ['Reservoir Hero','Finish all 12 designed levels',s=>s.maxLevel>=12],
+ ['Endless Diver','Finish an Endless Depth level',s=>s.endless>=1],
+ ['Daily Devotion','3-day Daily Challenge streak',()=> (dailyInfo().best||0)>=3],
+ ['Zen Master','Finish a level in Zen Mode',s=>s.zenWins>=1],
+];
+function stats(){ return store.get('ph.stats')||{wins:0,perfect:0,maxLevel:0,endless:0,zenWins:0}; }
+function renderBadges(){ const s=stats(), w=$('#phBadges'); w.innerHTML='';
+  BADGES.forEach(([name,desc,ok])=>{ const got=!!ok(s); const d=document.createElement('div');
+    d.className='ph-badge'+(got?'':' locked'); d.innerHTML=(got?'🏆 ':'🔒 ')+'<b>'+name+'</b><br><small>'+desc+'</small>'; w.appendChild(d); }); }
+
+/* ---------- hooks into the original game (wrappers only) ---------- */
+const _startLevel=startLevel;
+startLevel=function(keep){ _startLevel(keep); if(PH.zen&&S){ S.limit=0; hud(); } };
+const _win=win;
+win=function(){
+  const s=stats(); s.wins++;
+  if(!S.hints&&S.moves<=Math.ceil(S.par*1.15)+1) s.perfect++;
+  s.maxLevel=Math.max(s.maxLevel,run.level+1);
+  if(run.level>=LEVELS.length) s.endless++;
+  if(PH.zen) s.zenWins++;
+  store.set('ph.stats',s);
+  store.set('ph.unlock',Math.max(unlockIdx(),run.level+1));
+  _win();
+  const stars=S.hints?1:S.moves<=Math.ceil(S.par*1.15)+1?3:S.moves<=Math.ceil(S.par*1.7)+2?2:1;
+  card.textContent='💧 PRISMHEART — Level '+(run.level+1)+' '+S.def.name+'\n'+'★'.repeat(stars)+'☆'.repeat(3-stars)
+    +' · Moves '+S.moves+' (par '+S.par+') · Time '+fmtT(S.time)+'\nCan you fill every tank with exactly the right colour?';
+  card.hidden=false;
+  if(PH.dailyActive) completeDaily();
+};
+const _toTitle=toTitle;
+toTitle=function(){ if(PH.dailyActive&&PH.snap){ run.level=PH.snap.level; run.score=PH.snap.score; run.streak=PH.snap.streak;
+  store.set('ph.run',{level:PH.snap.level,score:PH.snap.score,streak:PH.snap.streak}); PH.dailyActive=false; PH.snap=null; }
+  _toTitle(); };
+$('#bNext').addEventListener('click',()=>{ $('#bNext').textContent='Next Level'; card.hidden=true; });
+refreshDailyBtn();
+})();
+
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
