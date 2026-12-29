@@ -748,6 +748,82 @@ refreshDailyBtn();
 })();
 
 </script>
+<script>
+/* =====================================================================
+   PRISMHEART PLUS 2 — more owner-requested features (added 2026-12-29).
+   Also a separate add-on; original game code is not modified.
+   Features: Pipe Themes, Rush Mode, Weekly Quests, Journey packs, Stats.
+   ===================================================================== */
+(function(){
+'use strict';
+const $$=s=>document.querySelector(s);
+
+/* ---------- Pipe Themes (canvas colour moods) ---------- */
+const THEMES=[
+ ['Original',''],
+ ['Sunset','hue-rotate(35deg) saturate(1.25)'],
+ ['Midnight','hue-rotate(165deg) brightness(.94) saturate(1.1)'],
+ ['Candy','hue-rotate(275deg) saturate(1.35)'],
+];
+let themeIdx=store.get('ph.theme')||0;
+function applyTheme(){ const f=THEMES[themeIdx][1];
+  ['c','bg'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.filter=f; }); }
+const bTheme=document.createElement('button'); bTheme.id='bTheme';
+bTheme.textContent='Theme: '+THEMES[themeIdx][0];
+bTheme.onclick=()=>{ audio(); themeIdx=(themeIdx+1)%THEMES.length; store.set('ph.theme',themeIdx);
+  bTheme.textContent='Theme: '+THEMES[themeIdx][0]; applyTheme(); };
+$('#title .menu').appendChild(bTheme); applyTheme();
+
+/* ---------- lifetime stats (this add-on's own counters) ---------- */
+function stats2(){ return store.get('ph.stats2')||{wins:0,perfect:0,rush:0,seconds:0}; }
+function saveStats2(s){ store.set('ph.stats2',s); }
+
+/* ---------- Weekly Quests ---------- */
+function weekKey(){ const d=new Date(); const doy=((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5)|0;
+  return d.getFullYear()+'-W'+Math.ceil((doy+1)/7); }
+function quest(){ const wk=weekKey(); let q=store.get('ph.quest');
+  if(!q||q.wk!==wk){ q={wk,levels:0,perfect:0,rush:0}; store.set('ph.quest',q); } return q; }
+const QUESTS=[['Finish 5 levels this week',q=>q.levels,5],
+              ['Get 2 Perfect Fills this week',q=>q.perfect,2],
+              ['Win 1 Rush Mode this week',q=>q.rush,1]];
+const qBox=document.createElement('div'); qBox.id='phQuests'; qBox.style.cssText='display:flex;flex-direction:column;gap:8px;align-items:center;width:100%;margin-top:10px';
+$('#badges').insertBefore(qBox, $('#badges .menu'));
+const sBox=document.createElement('div'); sBox.id='phStats'; sBox.className='ph-badge'; sBox.style.marginTop='10px';
+$('#badges').insertBefore(sBox, $('#badges .menu'));
+function renderQuests(){ const q=quest(), s=stats2();
+  qBox.innerHTML='<h2 class="gold" style="font-size:1.1em;margin:4px">WEEKLY QUESTS</h2>'+QUESTS.map(([label,get,goal])=>{
+    const v=Math.min(get(q),goal); return '<div class="ph-badge'+(v>=goal?'':' locked')+'">'+(v>=goal?'✅ ':'🎯 ')+'<b>'+label+'</b><br><small>Progress: '+v+' / '+goal+'</small></div>'; }).join('');
+  sBox.innerHTML='📊 <b>Your waterworks</b><br><small>Levels finished: '+s.wins+' · Perfect Fills: '+s.perfect
+    +' · Rush wins: '+s.rush+' · Time in the pipes: '+Math.round(s.seconds/60)+' min</small>'; }
+document.getElementById('bBadges').addEventListener('click',renderQuests);
+
+/* ---------- Journey packs on the Levels screen ---------- */
+const PACKS=[[0,'🏠 Pump House'],[3,'🎨 Colour Works'],[6,'🔩 Rune Depths'],[9,'🌊 Great Reservoir']];
+const grid=document.getElementById('phLevels');
+if(grid&&window.MutationObserver){ const mo=new MutationObserver(()=>{ if(grid.querySelector('.ph-pack'))return;
+    const btns=[...grid.querySelectorAll('button')]; if(btns.length<13)return;
+    PACKS.forEach(([i,name])=>{ if(btns[i]){ const h=document.createElement('div'); h.className='ph-pack';
+      h.textContent=name; h.style.cssText='grid-column:1/-1;text-align:left;font-weight:700;padding-top:6px';
+      grid.insertBefore(h,btns[i]); } }); });
+  mo.observe(grid,{childList:true}); }
+
+/* ---------- Rush Mode (beat the par, or the water stops) ---------- */
+let rushActive=false;
+const bRush=document.createElement('button'); bRush.id='bRush'; bRush.textContent='⚡ Rush Mode — beat par moves!';
+bRush.onclick=()=>{ audio(); run.level=LEVELS.length+(hashDay()%3); startLevel();
+  if(S){ S.limit=Math.max(4,S.par); rushActive=true; hud(); banner('⚡ RUSH MODE','Finish in '+S.limit+' moves or the water stops!'); } };
+const lvMenu=$('#levels .menu'); if(lvMenu) lvMenu.before(bRush);
+function hashDay(){ const d=new Date(); return d.getFullYear()*372+d.getMonth()*31+d.getDate(); }
+
+/* ---------- hooks: count quests/stats on every win ---------- */
+const _win2=win;
+win=function(){ const s=stats2(), q=quest(); s.wins++; s.seconds+=S.time|0; q.levels++;
+  if(!S.hints&&S.moves<=Math.ceil(S.par*1.15)+1){ s.perfect++; q.perfect++; }
+  if(rushActive){ s.rush++; q.rush++; rushActive=false; }
+  saveStats2(s); store.set('ph.quest',q); _win2(); };
+})();
+
+</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
