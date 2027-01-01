@@ -121,4 +121,12 @@ jobs:
           git fetch origin "$GITHUB_REF_NAME"
           git add built-apk/PRISMHEART-debug.apk
           git commit -m "Built PRISMHEART debug APK (GitHub Actions run $GITHUB_RUN_ID) [skip ci]" || echo "nothing to commit"
-          git push origin "HEAD:$GITHUB_REF_NAME" || { git rebase FETCH_HEAD && git push origin "HEAD:$GITHUB_REF_NAME"; }
+          git push origin "HEAD:$GITHUB_REF_NAME" || {
+            cp built-apk/PRISMHEART-debug.apk /tmp/PRISMHEART-debug.apk
+            git fetch origin "$GITHUB_REF_NAME"
+            git reset --hard FETCH_HEAD
+            mkdir -p built-apk && cp /tmp/PRISMHEART-debug.apk built-apk/PRISMHEART-debug.apk
+            git add built-apk/PRISMHEART-debug.apk
+            git commit -m "Built PRISMHEART debug APK (GitHub Actions run $GITHUB_RUN_ID) [skip ci]" || echo "nothing to commit"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          }
