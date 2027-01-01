@@ -1059,5 +1059,49 @@ upd(); setInterval(upd,400);
 })();
 
 </script>
+<script>
+/* =====================================================================
+   PRISMHEART PLUS 6 — one hint number + hints really finish (2027-01-01).
+   - The booster "FREE HINT" button is removed (double counter). Its
+     tokens are merged into the main hint wallet instead.
+   - When the wallet reaches 0, the Hint button no longer falls back
+     to the old unlimited points hint (which was free at score 0).
+     It tells the player and opens the Hint Shop.
+   - If the shop is opened mid-game, Back returns to the game.
+   Separate add-on; core game code is not modified.
+   ===================================================================== */
+(function(){
+'use strict';
+var bh=document.getElementById('phBHint'); if(bh) bh.style.display='none';
+
+function mergeBoostHints(){ try{
+  var b=store.get('ph.boost'); if(!b||!(b.hints>0)) return;
+  var w=store.get('ph.wallet'); if(!w||typeof w.bal!=='number') return;
+  w.bal+=b.hints; b.hints=0; store.set('ph.wallet',w); store.set('ph.boost',b);
+}catch(e){} }
+mergeBoostHints(); setInterval(mergeBoostHints,1000);
+
+var _hint6=hint;
+hint=function(){
+  var bal=null; try{ var w=store.get('ph.wallet'); if(w) bal=w.bal; }catch(e){}
+  if(mode==='play'&&S&&!S.over&&bal===0){
+    sfx.deny();
+    banner('NO HINTS LEFT','Hint Shop: daily gift +5, or watch an ad for more');
+    setTimeout(function(){ var bs=document.getElementById('bHintShop'); if(bs) bs.click(); },700);
+    return;
+  }
+  return _hint6();
+};
+
+var shop=document.getElementById('hintshop'), wasInGame=false;
+if(shop&&window.MutationObserver){
+  new MutationObserver(function(){
+    if(shop.classList.contains('on')&&mode==='play'){ wasInGame=true; }
+    else if(!shop.classList.contains('on')&&wasInGame){ wasInGame=false; show(null); }
+  }).observe(shop,{attributes:true,attributeFilter:['class']});
+}
+})();
+
+</script>
 </body>
 </html>
