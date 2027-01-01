@@ -1026,6 +1026,38 @@ renderWallet();
 })();
 
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+
+<script>
+/* =====================================================================
+   PRISMHEART PLUS 5 — owner-requested cleanup (2027-01-01).
+   - Removes title buttons the owner does not want:
+     Daily Challenge, Levels, Badges, Zen Mode.
+   - Shows the hint wallet balance as a small badge on the in-game
+     HINT button: it counts down 50, 49, 48... as hints are used.
+   Separate add-on; core game code is not modified.
+   ===================================================================== */
+(function(){
+'use strict';
+['bDaily','bLevels','bBadges','bZen'].forEach(function(id){
+  var b=document.getElementById(id); if(b) b.style.display='none';
+});
+try{ store.set('ph.zen',false); }catch(e){}   /* Zen stays off from now on */
+
+var st=document.createElement('style');
+st.textContent='#phHintCount{position:absolute;top:-9px;right:-5px;background:#ffd93d;color:#5e3413;'
+ +'border:2px solid #5e3413;border-radius:999px;padding:1px 8px;font-size:.72em;font-weight:800;line-height:1.5}';
+document.head.appendChild(st);
+
+var hb=document.querySelector('#btns [data-a="hint"]');
+if(!hb) return;
+hb.style.position='relative';
+var badge=document.createElement('span'); badge.id='phHintCount'; hb.appendChild(badge);
+function upd(){ var bal=50;
+  try{ var w=store.get('ph.wallet'); if(w&&typeof w.bal==='number') bal=w.bal; }catch(e){}
+  badge.textContent='💡 '+bal; }
+upd(); setInterval(upd,400);
+})();
+
+</script>
 </body>
 </html>

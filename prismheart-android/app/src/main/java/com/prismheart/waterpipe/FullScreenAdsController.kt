@@ -37,7 +37,7 @@ class FullScreenAdsController(
     private var winCount: Int = 0
 
     fun preloadInterstitial() {
-        if (!AdConfig.ADS_ENABLED) return
+        if (!AdConfig.ADS_ENABLED || !AdConfig.INTERSTITIAL_ENABLED) return
         InterstitialAd.load(activity, AdConfig.activeInterstitialAdUnitId,
             AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) { interstitialAd = ad }
@@ -50,6 +50,7 @@ class FullScreenAdsController(
 
     /** Game → native: a level was just won (win screen). */
     fun onLevelWon() {
+        if (!AdConfig.INTERSTITIAL_ENABLED) return
         winCount++
         if (winCount % AdConfig.INTERSTITIAL_EVERY_N_WINS != 0) return
         val ad = interstitialAd ?: run { preloadInterstitial(); return }

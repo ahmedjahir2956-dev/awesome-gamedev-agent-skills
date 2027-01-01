@@ -66,9 +66,10 @@ object AdConfig {
     // them in the *_PRODUCTION_* constants and set the *_USE_TEST flag
     // to false. Never tap your own live ads.
     // ------------------------------------------------------------------
-    const val REWARDED_USE_TEST_ADS: Boolean = true
+    const val REWARDED_USE_TEST_ADS: Boolean = false
     const val REWARDED_TEST_AD_UNIT_ID: String = "ca-app-pub-3940256099942544/5224354917"
-    const val REWARDED_PRODUCTION_AD_UNIT_ID: String = "ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX" // TODO owner
+    const val REWARDED_PRODUCTION_AD_UNIT_ID: String = "ca-app-pub-3628089782437313/2444974434" // owner-provided
+    const val INTERSTITIAL_ENABLED: Boolean = false // no production unit yet; do not run test ads in production
     const val INTERSTITIAL_USE_TEST_ADS: Boolean = true
     const val INTERSTITIAL_TEST_AD_UNIT_ID: String = "ca-app-pub-3940256099942544/1033173712"
     const val INTERSTITIAL_PRODUCTION_AD_UNIT_ID: String = "ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX" // TODO owner
