@@ -20,7 +20,7 @@ android {
         applicationId = "com.prismheart.waterpipe"   // TODO: your package name
         minSdk = 29                                  // Android 10+
         targetSdk = 36
-        versionCode = 10                              // bump for every upload
+        versionCode = 11                              // bump for every upload
         versionName = "3.2"                          // user-visible version
 
         manifestPlaceholders["ADMOB_APP_ID"] = admobAppId

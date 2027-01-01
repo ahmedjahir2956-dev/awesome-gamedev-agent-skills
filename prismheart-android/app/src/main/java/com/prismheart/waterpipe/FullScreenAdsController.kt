@@ -88,8 +88,9 @@ class FullScreenAdsController(
                 }
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     rewardedAd = null
-                    Log.i(TAG, "Rewarded failed to load: ${error.message}")
-                    jsEvent("failed", pack, token, "No ad available right now. Check your connection and try again 💧")
+                    Log.i(TAG, "Rewarded failed to load: code=${error.code} ${error.message}")
+                    jsEvent("failed", pack, token,
+                        "No ad available right now (code ${error.code}). Check connection, wait a few minutes and try again 💧")
                 }
             })
     }
