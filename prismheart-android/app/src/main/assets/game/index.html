@@ -932,10 +932,11 @@ const $$=s=>document.querySelector(s);
 
 /* ---------- styles ---------- */
 const st=document.createElement('style');
-st.textContent='#hintshop{padding-top:118px}'
+st.textContent='#hintshop{padding-top:92px;justify-content:flex-start;padding-bottom:30px;gap:10px}'
 +'.ph-shopcard{text-align:left;background:#ffffff14;border:1px solid #ffffff2e;border-radius:12px;padding:12px 16px;max-width:430px;width:92%}'
 +'.ph-bal{font-size:2em;color:#ffd93d}'
-+'#phHintStatus{min-height:1.4em;color:#ffe9a8;max-width:430px}';
++'#phHintStatus{min-height:1.4em;color:#ffe9a8;max-width:430px}'
++'#hintshop .ph-shopcard{padding:9px 13px}#hintshop .ph-bal{font-size:1.5em}#hintshop .menu{margin-top:6px}#hintshop .menu button{padding:10px 18px}#hintshop h2{margin:2px 0}';
 document.head.appendChild(st);
 
 /* ---------- wallet (saved on device, duplicate-proof) ---------- */
@@ -973,7 +974,7 @@ function setStatus(t){ const el=$('#phHintStatus'); if(el) el.textContent=t; }
 function dailyLeft(){ const w=wallet(); return Math.max(0, DAY-(Date.now()-(w.lastDaily||0))); }
 function renderWallet(){ const w=wallet();
   const bal=$('#phBal'); if(bal) bal.textContent=w.bal;
-  titleBtn.textContent='Hint Shop 💡 ×'+w.bal;
+  titleBtn.textContent='Hint Shop 💡';
   const left=dailyLeft(), btn=$('#phDailyBtn'), txt=$('#phDailyTxt');
   if(btn){ btn.disabled=left>0; btn.textContent=left>0?'Come back later':'Claim 5 free hints'; }
   if(txt){ txt.textContent=left>0?('Next daily gift in '+Math.ceil(left/36e5)+' hour(s). Every 24 hours: +5 hints.')
@@ -1054,7 +1055,7 @@ hb.style.position='relative';
 var badge=document.createElement('span'); badge.id='phHintCount'; hb.appendChild(badge);
 function upd(){ var bal=50;
   try{ var w=store.get('ph.wallet'); if(w&&typeof w.bal==='number') bal=w.bal; }catch(e){}
-  badge.textContent='💡 '+bal; }
+  badge.textContent=bal; }
 upd(); setInterval(upd,400);
 })();
 
