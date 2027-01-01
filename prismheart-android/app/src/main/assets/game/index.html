@@ -646,8 +646,7 @@ document.head.appendChild(st);
 function mkScreen(id,title,inner){
   const sec=document.createElement('section'); sec.id=id; sec.className='screen dim';
   sec.innerHTML='<h2 class="gold">'+title+'</h2>'+inner+'<div class="menu"><button data-back>Back</button></div>';
-  sec.querySelector('[data-back]').onclick=()=>{audio();show('title');};
-  document.body.appendChild(sec); return sec;
+document.body.appendChild(sec); return sec;
 }
 const lvSec=mkScreen('levels','LEVELS','<div class="ph-grid" id="phLevels"></div><p class="how">Replay any level you have unlocked. Endless Depth opens after level 12.</p>');
 const bgSec=mkScreen('badges','PRISMHEART BADGES','<div id="phBadges" style="display:flex;flex-direction:column;gap:8px;align-items:center;width:100%"></div>');
@@ -933,7 +932,7 @@ const $$=s=>document.querySelector(s);
 /* ---------- styles ---------- */
 const st=document.createElement('style');
 st.textContent='#hintshop{padding-top:92px;justify-content:flex-start;padding-bottom:30px;gap:10px}'
-+'.ph-shopcard{text-align:left;background:#ffffff14;border:1px solid #ffffff2e;border-radius:12px;padding:12px 16px;max-width:430px;width:92%}'
++'.ph-shopcard{text-align:center;background:#ffffff14;border:1px solid #ffffff2e;border-radius:12px;padding:12px 16px;max-width:430px;width:92%}'
 +'.ph-bal{font-size:2em;color:#ffd93d}'
 +'#phHintStatus{min-height:1.4em;color:#ffe9a8;max-width:430px}'
 +'#hintshop .ph-shopcard{padding:9px 13px}#hintshop .ph-bal{font-size:1.5em}#hintshop .menu{margin-top:6px}#hintshop .menu button{padding:10px 18px}#hintshop h2{margin:2px 0}';
@@ -949,16 +948,11 @@ const DAY=864e5;
 /* ---------- Hint Shop screen ---------- */
 const sec=document.createElement('section'); sec.id='hintshop'; sec.className='screen dim';
 sec.innerHTML='<h2 class="gold">💡 HINT SHOP</h2>'
- +'<div class="ph-shopcard" style="text-align:center">Your hints<br><span class="ph-bal" id="phBal">50</span>'
- +'<br><small>Hints are spent in-game with the Hint button — no points needed while you have balance.</small></div>'
- +'<div class="ph-shopcard">🎁 <b>Daily gift</b><br><small id="phDailyTxt">5 free hints every 24 hours.</small>'
- +'<div class="menu"><button id="phDailyBtn">Claim 5 free hints</button></div></div>'
- +'<div class="ph-shopcard">📺 <b>Watch an ad, earn hints</b><br><small>Reward is added only after the ad finishes. Pick a pack:</small>'
- +'<div class="menu"><button data-pack="50">Watch ad → +50 hints</button>'
- +'<button data-pack="100">Watch ad → +100 hints</button>'
- +'<button data-pack="150">Watch ad → +150 hints</button></div></div>'
+ +'<div class="ph-shopcard"><div>Your Hints</div><div class="ph-bal" id="phBal">50</div><small>Tap HINT in the game to use one hint.</small></div>'
+ +'<div class="ph-shopcard"><div>🎁 Daily Gift: <b>+5 hints</b></div><small id="phDailyTxt"></small><div class="menu"><button id="phDailyBtn">Claim +5 Hints</button></div></div>'
+ +'<div class="ph-shopcard"><div>📺 Watch an ad, get free hints</div><div class="menu"><button data-pack="50">Watch Ad → +50 Hints</button><button data-pack="100">Watch Ad → +100 Hints</button><button data-pack="150">Watch Ad → +150 Hints</button></div></div>'
  +'<div id="phHintStatus"></div>'
- +'<div class="menu"><button id="phPrivacyBtn" style="display:none">Privacy settings</button><button id="phShopBack">Back</button></div>';
+ +'<div class="menu"><button id="phPrivacyBtn" style="display:none">Privacy Settings</button><button id="phShopBack">Back</button></div>';
 document.body.appendChild(sec);
 
 const titleBtn=document.createElement('button'); titleBtn.id='bHintShop';
@@ -1045,17 +1039,16 @@ renderWallet();
 try{ store.set('ph.zen',false); }catch(e){}   /* Zen stays off from now on */
 
 var st=document.createElement('style');
-st.textContent='#phHintCount{position:absolute;top:-9px;right:-5px;background:#ffd93d;color:#5e3413;'
+st.textContent='#phHintCount{display:none;'
  +'border:2px solid #5e3413;border-radius:999px;padding:1px 8px;font-size:.72em;font-weight:800;line-height:1.5}';
 document.head.appendChild(st);
 
 var hb=document.querySelector('#btns [data-a="hint"]');
 if(!hb) return;
-hb.style.position='relative';
-var badge=document.createElement('span'); badge.id='phHintCount'; hb.appendChild(badge);
+var lbl=hb.querySelector('span')||hb;
 function upd(){ var bal=50;
   try{ var w=store.get('ph.wallet'); if(w&&typeof w.bal==='number') bal=w.bal; }catch(e){}
-  badge.textContent=bal; }
+  lbl.textContent='Hint \u00B7 '+bal; }
 upd(); setInterval(upd,400);
 })();
 
