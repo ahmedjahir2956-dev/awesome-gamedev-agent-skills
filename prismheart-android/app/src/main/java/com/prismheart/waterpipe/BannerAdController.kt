@@ -257,6 +257,30 @@ class BannerAdController(
         }
     }
 
+    /**
+     * Hint Shop mode: the shop is a full-screen overlay inside the game.
+     * Move the banner to the very top (shop content has matching top
+     * padding) so it never covers the shop's buttons; restore the normal
+     * reference-image placement when the shop closes.
+     */
+    fun setHintShopMode(open: Boolean) {
+        val params = adContainer.layoutParams as FrameLayout.LayoutParams
+        if (open) {
+            params.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            params.bottomMargin = 0
+            params.topMargin = (10 * activity.resources.displayMetrics.density).toInt()
+        } else {
+            params.topMargin = 0
+            applyContainerPlacement() // restores ABOVE_GAME_CONTROLS / TOP / BOTTOM
+            adContainer.layoutParams = params
+            return
+        }
+        adContainer.layoutParams = params
+        if (adContainer.visibility != View.VISIBLE && AdConfig.ADS_ENABLED) {
+            // keep current visibility; banner shows only after a real load
+        }
+    }
+
     fun onPause() = adView?.pause()
     fun onResume() = adView?.resume()
 

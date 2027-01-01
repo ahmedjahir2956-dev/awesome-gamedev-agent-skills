@@ -27,6 +27,20 @@ Active test values (already configured, do not edit the digits):
 Rebuild (`./gradlew bundleRelease`) and upload. That's it — the banner position,
  sizing and lifecycle don't change.
 
+## Rewarded + Interstitial (currently TEST ads)
+
+Test units in use (official Google test IDs):
+- Rewarded: `ca-app-pub-3940256099942544/5224354917`
+- Interstitial: `ca-app-pub-3940256099942544/1033173712`
+
+When the owner provides the real units: put them in
+`REWARDED_PRODUCTION_AD_UNIT_ID` / `INTERSTITIAL_PRODUCTION_AD_UNIT_ID`
+in `AdConfig.kt` and set `REWARDED_USE_TEST_ADS` /
+`INTERSTITIAL_USE_TEST_ADS` to `false`. Interstitials show only between
+levels (win screen), at most 1 per 3 wins — change
+`INTERSTITIAL_EVERY_N_WINS`. Consent (UMP) runs before ads start;
+"Privacy settings" appears in the Hint Shop when Google requires it.
+
 ## Everyday ad controls (all in `AdConfig.kt`)
 
 - **Turn ads off completely:** `ADS_ENABLED = false` (game goes fullscreen).

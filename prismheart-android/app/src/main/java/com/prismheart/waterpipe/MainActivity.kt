@@ -13,6 +13,9 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
+import java.util.concurrent.atomic.AtomicBoolean
 import android.widget.FrameLayout
 
 /**
@@ -26,6 +29,8 @@ class MainActivity : Activity() {
 
     private lateinit var webView: WebView
     private lateinit var banner: BannerAdController
+    private lateinit var fullScreenAds: FullScreenAdsController
+    private val adsStarted = AtomicBoolean(false)
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,6 +50,12 @@ class MainActivity : Activity() {
             domStorageEnabled = true          // game saves best score / progress in localStorage
             allowFileAccess = true            // load local assets offline
             allowContentAccess = false
+            // WebView hardening: the game is a local asset page; it must
+            // never read arbitrary device files or mix web content in.
+            allowFileAccessFromFileURLs = false
+            allowUniversalAccessFromFileURLs = false
+            mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            safeBrowsingEnabled = true
             mediaPlaybackRequiresUserGesture = false // game WebAudio
             loadWithOverviewMode = true
             useWideViewPort = false           // game handles its own responsive layout
@@ -76,8 +87,12 @@ class MainActivity : Activity() {
         }
 
         banner = BannerAdController(this, webView, adContainer)
+        fullScreenAds = FullScreenAdsController(this, webView)
+        // WebView debugging only in debuggable builds, never in release.
+        WebView.setWebContentsDebuggingEnabled(
+            (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
         webView.loadUrl("file:///android_asset/game/index.html") // offline, local
-        banner.start()
+        gatherConsentThenStartAds()
     }
 
     /** Fullscreen immersive play: hide status + navigation bars (sticky). */
@@ -127,6 +142,46 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * Privacy first: request UMP consent; start AdMob only when consent
+     * allows it (this session or a previous one). Also tells the game
+     * whether a "Privacy settings" option must be offered (EEA/UK).
+     */
+    private fun gatherConsentThenStartAds() {
+        val consentInfo = UserMessagingPlatform.getConsentInformation(this)
+        val params = ConsentRequestParameters.Builder().build()
+        consentInfo.requestConsentInfoUpdate(this, params, {
+            UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) { _ ->
+                if (consentInfo.canRequestAds()) startAdsOnce()
+                notifyPrivacyAvailability()
+            }
+        }, { error -> Log.i("PrismHeartAds", "Consent update failed: ${error.message}") })
+        if (consentInfo.canRequestAds()) startAdsOnce()
+        notifyPrivacyAvailability()
+    }
+
+    private fun startAdsOnce() {
+        if (!adsStarted.compareAndSet(false, true)) return
+        banner.start()
+        fullScreenAds.preloadInterstitial()
+    }
+
+    private fun notifyPrivacyAvailability() {
+        val required = UserMessagingPlatform.getConsentInformation(this)
+            .privacyOptionsRequirementStatus ==
+            com.google.android.ump.ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+        webView.post { webView.evaluateJavascript(
+            "window.__phAds&&__phAds.setPrivacyAvailable($required);", null) }
+    }
+
+    /** Show Google's privacy options form (from the in-game Hint Shop). */
+    fun showPrivacyOptions() {
+        UserMessagingPlatform.showPrivacyOptionsForm(this) { error ->
+            if (error != null) Log.i("PrismHeartAds", "Privacy form: ${error.message}")
+            notifyPrivacyAvailability()
+        }
+    }
+
     override fun onPause() {
         webView.onPause()
         banner.onPause()
@@ -150,6 +205,29 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun onGameBarContentHeight(cssHeight: Int) {
             if (::banner.isInitialized) banner.onGameBarContentHeight(cssHeight)
+        }
+
+        /** Hint Shop asks for a rewarded ad. pack is validated natively. */
+        @JavascriptInterface
+        fun requestRewarded(pack: Int, token: String) {
+            runOnUiThread { if (::fullScreenAds.isInitialized) fullScreenAds.requestRewarded(pack, token) }
+        }
+
+        /** Game reports a level win (interstitials only ever show here). */
+        @JavascriptInterface
+        fun onLevelWon() {
+            runOnUiThread { if (::fullScreenAds.isInitialized) fullScreenAds.onLevelWon() }
+        }
+
+        /** Hint Shop opened/closed: move the banner so it covers nothing. */
+        @JavascriptInterface
+        fun onHintShop(open: Boolean) {
+            runOnUiThread { if (::banner.isInitialized) banner.setHintShopMode(open) }
+        }
+
+        @JavascriptInterface
+        fun requestPrivacyOptions() {
+            runOnUiThread { showPrivacyOptions() }
         }
     }
 }

@@ -37,7 +37,7 @@ jobs:
       - name: Install Android SDK packages (platform 35)
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
 
       - name: Build debug APK
         run: |
@@ -80,6 +80,17 @@ jobs:
       - name: Failure excerpt 28-40
         if: failure()
         run: sed -n '28,40p' failure-excerpt.txt | while IFS= read -r l; do echo "::error::${l:0:500}"; done; true
+
+      # Production-shape builds: prove R8 release + AAB compile cleanly.
+      # (Unsigned here; the owner signs with their own keystore - see UPTODOWN-FIX.md.)
+      - name: Build release APK + AAB (R8, unsigned CI check)
+        if: success()
+        run: ./gradlew assembleRelease bundleRelease --console=plain
+
+      - name: Android Lint (report only)
+        if: always()
+        continue-on-error: true
+        run: ./gradlew lintDebug --console=plain
 
       - name: Upload build log
         if: always()

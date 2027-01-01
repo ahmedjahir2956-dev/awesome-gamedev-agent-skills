@@ -60,6 +60,31 @@ object AdConfig {
     const val BANNER_MAX_RETRY_ATTEMPTS: Int = 3
     const val BANNER_RETRY_DELAY_MS: Long = 60_000L
 
+    // ------------------------------------------------------------------
+    // Rewarded + Interstitial. TEST ids are active now (official Google
+    // test units). The owner will provide production units later; put
+    // them in the *_PRODUCTION_* constants and set the *_USE_TEST flag
+    // to false. Never tap your own live ads.
+    // ------------------------------------------------------------------
+    const val REWARDED_USE_TEST_ADS: Boolean = true
+    const val REWARDED_TEST_AD_UNIT_ID: String = "ca-app-pub-3940256099942544/5224354917"
+    const val REWARDED_PRODUCTION_AD_UNIT_ID: String = "ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX" // TODO owner
+    const val INTERSTITIAL_USE_TEST_ADS: Boolean = true
+    const val INTERSTITIAL_TEST_AD_UNIT_ID: String = "ca-app-pub-3940256099942544/1033173712"
+    const val INTERSTITIAL_PRODUCTION_AD_UNIT_ID: String = "ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX" // TODO owner
+
+    /** Interstitials: at most one per this many level wins, and only on
+     *  the win screen — never during gameplay. */
+    const val INTERSTITIAL_EVERY_N_WINS: Int = 3
+
+    /** Hint packs a rewarded ad can grant (validated natively AND in JS). */
+    val HINT_PACKS: IntArray = intArrayOf(50, 100, 150)
+
+    val activeRewardedAdUnitId: String
+        get() = if (REWARDED_USE_TEST_ADS) REWARDED_TEST_AD_UNIT_ID else REWARDED_PRODUCTION_AD_UNIT_ID
+    val activeInterstitialAdUnitId: String
+        get() = if (INTERSTITIAL_USE_TEST_ADS) INTERSTITIAL_TEST_AD_UNIT_ID else INTERSTITIAL_PRODUCTION_AD_UNIT_ID
+
     /** The Ad Unit ID that will actually be used right now. */
     val activeBannerAdUnitId: String
         get() = if (TEST_MODE) BANNER_TEST_AD_UNIT_ID else BANNER_PRODUCTION_AD_UNIT_ID

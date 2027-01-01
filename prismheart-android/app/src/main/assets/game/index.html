@@ -912,6 +912,120 @@ toTitle=function(){ stopTT(); _toTitle3(); };
 })();
 
 </script>
+<script>
+/* =====================================================================
+   PRISMHEART PLUS 4 — Hint Wallet, Hint Shop, rewarded/interstitial
+   glue (owner request, 2026-12-29). Separate add-on; core game code
+   is not modified.
+   - New players start with 50 free hints.
+   - +5 free hints every 24 hours (claimed in the shop).
+   - Watch a rewarded ad -> +50 / +100 / +150 hints. Hints are added
+     ONLY when native AdMob confirms the reward, with a one-time
+     token, so a reward can never be granted twice.
+   - Using Hint in a level spends 1 wallet hint (free) instead of
+     250 points while you have balance; with 0 balance the classic
+     250-point hint applies.
+   ===================================================================== */
+(function(){
+'use strict';
+const $$=s=>document.querySelector(s);
+
+/* ---------- styles ---------- */
+const st=document.createElement('style');
+st.textContent='#hintshop{padding-top:118px}'
++'.ph-shopcard{text-align:left;background:#ffffff14;border:1px solid #ffffff2e;border-radius:12px;padding:12px 16px;max-width:430px;width:92%}'
++'.ph-bal{font-size:2em;color:#ffd93d}'
++'#phHintStatus{min-height:1.4em;color:#ffe9a8;max-width:430px}';
+document.head.appendChild(st);
+
+/* ---------- wallet (saved on device, duplicate-proof) ---------- */
+function wallet(){ let w=store.get('ph.wallet');
+  if(!w||typeof w.bal!=='number') { w={bal:50,lastDaily:0,used:[],earned:0}; store.set('ph.wallet',w); }
+  return w; }
+function saveWallet(w){ store.set('ph.wallet',w); renderWallet(); }
+const DAY=864e5;
+
+/* ---------- Hint Shop screen ---------- */
+const sec=document.createElement('section'); sec.id='hintshop'; sec.className='screen dim';
+sec.innerHTML='<h2 class="gold">💡 HINT SHOP</h2>'
+ +'<div class="ph-shopcard" style="text-align:center">Your hints<br><span class="ph-bal" id="phBal">50</span>'
+ +'<br><small>Hints are spent in-game with the Hint button — no points needed while you have balance.</small></div>'
+ +'<div class="ph-shopcard">🎁 <b>Daily gift</b><br><small id="phDailyTxt">5 free hints every 24 hours.</small>'
+ +'<div class="menu"><button id="phDailyBtn">Claim 5 free hints</button></div></div>'
+ +'<div class="ph-shopcard">📺 <b>Watch an ad, earn hints</b><br><small>Reward is added only after the ad finishes. Pick a pack:</small>'
+ +'<div class="menu"><button data-pack="50">Watch ad → +50 hints</button>'
+ +'<button data-pack="100">Watch ad → +100 hints</button>'
+ +'<button data-pack="150">Watch ad → +150 hints</button></div></div>'
+ +'<div id="phHintStatus"></div>'
+ +'<div class="menu"><button id="phPrivacyBtn" style="display:none">Privacy settings</button><button id="phShopBack">Back</button></div>';
+document.body.appendChild(sec);
+
+const titleBtn=document.createElement('button'); titleBtn.id='bHintShop';
+$('#title .menu').appendChild(titleBtn);
+titleBtn.onclick=()=>{ audio(); openShop(); };
+$('#phShopBack').onclick=()=>{ audio(); closeShop(); };
+$('#phPrivacyBtn').onclick=()=>{ try{ PrismHeartNative.requestPrivacyOptions(); }
+  catch(e){ setStatus('Privacy settings open inside the Android app.'); } };
+sec.querySelectorAll('[data-pack]').forEach(b=>b.onclick=()=>watchPack(parseInt(b.dataset.pack,10)));
+$('#phDailyBtn').onclick=()=>{ if(claimDaily(false)) setStatus('🎁 +5 daily hints added! Come back in 24 hours.'); };
+
+function setStatus(t){ const el=$('#phHintStatus'); if(el) el.textContent=t; }
+function dailyLeft(){ const w=wallet(); return Math.max(0, DAY-(Date.now()-(w.lastDaily||0))); }
+function renderWallet(){ const w=wallet();
+  const bal=$('#phBal'); if(bal) bal.textContent=w.bal;
+  titleBtn.textContent='Hint Shop 💡 ×'+w.bal;
+  const left=dailyLeft(), btn=$('#phDailyBtn'), txt=$('#phDailyTxt');
+  if(btn){ btn.disabled=left>0; btn.textContent=left>0?'Come back later':'Claim 5 free hints'; }
+  if(txt){ txt.textContent=left>0?('Next daily gift in '+Math.ceil(left/36e5)+' hour(s). Every 24 hours: +5 hints.')
+    :'Your daily gift is ready: +5 free hints!'; } }
+function claimDaily(auto){ const w=wallet(); if(dailyLeft()>0) { if(!auto) setStatus('Daily gift not ready yet 💧'); renderWallet(); return false; }
+  w.bal+=5; w.lastDaily=Date.now(); saveWallet(w); if(auto) setStatus('🎁 Daily gift: +5 hints added!'); return true; }
+
+function openShop(){ renderWallet(); claimDaily(true); renderWallet();
+  show('hintshop'); try{ PrismHeartNative.onHintShop(true); }catch(e){} }
+function closeShop(){ show('title'); try{ PrismHeartNative.onHintShop(false); }catch(e){} }
+
+/* ---------- rewarded ads: one-time token, confirmed reward only ---------- */
+let pending=null;
+function watchPack(pack){
+  if(pending){ setStatus('⏳ One ad at a time — please wait…'); return; }
+  if(!(window.PrismHeartNative&&PrismHeartNative.requestRewarded)){
+    setStatus('Ads run inside the Android app, not in a browser preview 💧'); return; }
+  const token='h'+Date.now().toString(36)+Math.floor(Math.random()*1e9).toString(36);
+  pending={pack,token}; setStatus('⏳ Loading ad…');
+  try{ PrismHeartNative.requestRewarded(pack,token); }
+  catch(e){ pending=null; setStatus('Ad unavailable right now. Please try again 💧'); } }
+window.__phAds={
+  onRewardedEvent(ev,pack,token,msg){
+    if(ev==='reward'){ grantReward(pack,token); return; }
+    if(ev==='failed'||ev==='dismissed'){ if(pending&&pending.token===token) pending=null; setStatus(msg||'Ad unavailable right now 💧'); return; }
+    setStatus(msg||'⏳ Loading ad…'); },
+  setPrivacyAvailable(b){ const btn=$('#phPrivacyBtn'); if(btn) btn.style.display=b?'':'none'; }
+};
+function grantReward(pack,token){
+  const w=wallet();
+  if(!pending||pending.token!==token){ setStatus('⚠️ Reward ignored: no matching ad request.'); return; }
+  if(w.used.includes(token)){ setStatus('⚠️ This reward was already added.'); pending=null; return; }
+  w.used=w.used.slice(-49).concat([token]); w.bal+=pack; w.earned+=pack; pending=null;
+  saveWallet(w); setStatus('🎉 +'+pack+' hints added! Enjoy the game.'); }
+
+/* ---------- spending: wallet hint first, then classic 250-point hint ---------- */
+const _hint4=hint;
+hint=function(){ if(mode!=='play'||!S||S.over) return _hint4();
+  const w=wallet();
+  if(w.bal>0){ const sc=run.score, h0=S.hints; _hint4();
+    if(S.hints>h0){ w.bal--; saveWallet(w); run.score=sc; hud(); } }
+  else _hint4(); };
+
+/* ---------- level wins: let native show an occasional interstitial ---------- */
+const _win5=win;
+win=function(){ _win5();
+  try{ if(window.PrismHeartNative&&PrismHeartNative.onLevelWon) PrismHeartNative.onLevelWon(); }catch(e){} };
+
+renderWallet();
+})();
+
+</script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

@@ -13,22 +13,24 @@ val admobAppId = "ca-app-pub-3628089782437313~8857546953" // PRODUCTION App ID (
 
 android {
     namespace = "com.prismheart.waterpipe"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         // ---- App identity: CHANGE THESE to your own before publishing ----
         applicationId = "com.prismheart.waterpipe"   // TODO: your package name
         minSdk = 29                                  // Android 10+
-        targetSdk = 35
-        versionCode = 7                              // bump for every upload
-        versionName = "2.2"                          // user-visible version
+        targetSdk = 36
+        versionCode = 8                              // bump for every upload
+        versionName = "3.0"                          // user-visible version
 
         manifestPlaceholders["ADMOB_APP_ID"] = admobAppId
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 code shrinking + obfuscation + resource shrinking (release only).
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -52,4 +54,6 @@ kotlin {
 dependencies {
     // Official Google Mobile Ads SDK (native AdMob). This is the ONLY ad SDK.
     implementation("com.google.android.gms:play-services-ads:25.6.0")
+    // Google UMP consent (privacy) SDK — used for GDPR/consent + privacy options.
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
 }
