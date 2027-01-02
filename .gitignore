@@ -23,3 +23,10 @@ dist/
 *.log
 .tmp/
 scratch/
+
+# Video-lesson build intermediates (regenerable, large)
+video-lesson/pages/
+video-lesson/build/
+video-lesson/slides/
+video-lesson/contact-*.jpg
+Unselected files/
